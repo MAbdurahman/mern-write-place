@@ -29,7 +29,26 @@ const postSchema = new Schema(
          type: String,
          required: [true, "Post content is required."]
       },
-
+      category: {
+         type: String,
+         required: [true, 'Category is required.'],
+         trim: true,
+         lowercase: true,
+         enum: {
+            values: [
+               'html',
+               'css',
+               'javascript',
+               'react',
+               'nodejs',
+               'mongodb',
+               'git',
+               'github'
+            ],
+            message: 'Please select a valid category.'
+         },
+         index: true
+      },
       coverImage: {
          publicId: {
             type: String,
