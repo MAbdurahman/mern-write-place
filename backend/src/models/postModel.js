@@ -64,7 +64,18 @@ const postSchema = new Schema(
             default: ""
          }
       },
+      views: {
+         type: Number,
+         default: 0,
+         min: 0
+      },
 
+      likes: [
+         {
+            type: Schema.Types.ObjectId,
+            ref: 'User'
+         }
+      ],
       author: {
          type: Schema.Types.ObjectId,
          ref: "User",
@@ -99,10 +110,14 @@ const postSchema = new Schema(
    {
       timestamps: true,
       toJSON: {
+         virtuals: true,
          transform: (_doc, ret) => {
             delete ret.__v;
             return ret;
          }
+      },
+      toObject: {
+         virtuals: true
       }
    }
 );
@@ -121,6 +136,9 @@ postSchema.pre("save", function () {
    if (this.isModified("status") && this.status === "published" && !this.publishedAt) {
       this.publishedAt = new Date();
    }
+});
+postSchema.virtual('likesCount').get(function () {
+   return this.likes.length;
 });
 
 postSchema.index({ status: 1, publishedAt: -1 });
