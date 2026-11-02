@@ -1,14 +1,13 @@
-
-import { Schema, model } from "mongoose";
-import slugify from "slugify";
+import {Schema, model} from 'mongoose';
+import slugify from 'slugify';
 
 const postSchema = new Schema(
    {
       title: {
          type: String,
-         required: [true, "Post title is required."],
+         required: [true, 'Post title is required.'],
          trim: true,
-         maxlength: [150, "Title cannot exceed 150 characters."]
+         maxlength: [150, 'Title cannot exceed 150 characters.']
       },
 
       slug: {
@@ -21,13 +20,13 @@ const postSchema = new Schema(
       excerpt: {
          type: String,
          trim: true,
-         maxlength: [300, "Excerpt cannot exceed 300 characters."],
-         default: ""
+         maxlength: [300, 'Excerpt cannot exceed 300 characters.'],
+         default: ''
       },
 
       content: {
          type: String,
-         required: [true, "Post content is required."]
+         required: [true, 'Post content is required.']
       },
       category: {
          type: String,
@@ -52,16 +51,16 @@ const postSchema = new Schema(
       coverImage: {
          publicId: {
             type: String,
-            default: ""
+            default: ''
          },
          url: {
             type: String,
-            default: ""
+            default: ''
          },
          alt: {
             type: String,
             trim: true,
-            default: ""
+            default: ''
          }
       },
       views: {
@@ -78,14 +77,14 @@ const postSchema = new Schema(
       ],
       author: {
          type: Schema.Types.ObjectId,
-         ref: "User",
+         ref: 'User',
          required: true
       },
 
       status: {
          type: String,
-         enum: ["draft", "published"],
-         default: "draft"
+         enum: ['draft', 'published'],
+         default: 'draft'
       },
 
       publishedAt: {
@@ -122,8 +121,8 @@ const postSchema = new Schema(
    }
 );
 
-postSchema.pre("save", function () {
-   if (this.isModified("title") || !this.slug) {
+postSchema.pre('save', function () {
+   if (this.isModified('title') || !this.slug) {
       this.slug = slugify(this.title, {
          lower: true,
          strict: true,
@@ -132,8 +131,8 @@ postSchema.pre("save", function () {
    }
 });
 
-postSchema.pre("save", function () {
-   if (this.isModified("status") && this.status === "published" && !this.publishedAt) {
+postSchema.pre('save', function () {
+   if (this.isModified('status') && this.status === 'published' && !this.publishedAt) {
       this.publishedAt = new Date();
    }
 });
@@ -141,8 +140,8 @@ postSchema.virtual('likesCount').get(function () {
    return this.likes.length;
 });
 
-postSchema.index({ status: 1, publishedAt: -1 });
-postSchema.index({ tags: 1 });
+postSchema.index({status: 1, publishedAt: -1});
+postSchema.index({tags: 1});
 
-const Post = model("Post", postSchema);
+const Post = model('Post', postSchema);
 export default Post;

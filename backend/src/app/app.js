@@ -59,12 +59,14 @@ app.use(logger);
 /*************************** import all routes ***************************/
 import homeRoute from '../routes/homePageRoute.js';
 import authRoutes from '../routes/authRoutes.js';
+import postRoutes from '../routes/postRoutes.js';
 
 
 
 /******************************** routes ********************************/
 app.use('/', homeRoute);
 app.use('/api/v1.0', authRoutes);
+app.use('/api/v1.0', postRoutes);
 
 
 
