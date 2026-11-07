@@ -29,7 +29,9 @@ export const getSinglePostAdmin = asyncHandler(async (req, res, next) => {});
 
 export const createPostAdmin =  asyncHandler(async (req, res, next) => {});
 
-export const updatePostAdmin = asyncHandler(async (req, res, next) => {});
+export const updatePostAdmin = asyncHandler(async (req, res, next) => {
+
+});
 
 export const deletePostAdmin = asyncHandler(async (req, res, next) => {
    const {postId} = req.params;

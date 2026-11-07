@@ -418,6 +418,11 @@ export const deleteUserAdmin = asyncHandler(async (req, res, next) => {
          messageHandler(`User not found with id: ${userId}`, 404));
    }
 
+   if (user.profile.image.url !== undefined) {
+      const imageId = user.profile.image.public_id;
+      await delete_file(imageId);
+   }
+
    await User.deleteOne({_id: user._id});
 
    res.status(200).json({
