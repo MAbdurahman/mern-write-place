@@ -9,11 +9,12 @@ import {
    validateEmail,
    validatePassword,
    validateFullname
-} from '../utils/functionsUtil.js'
+} from '../utils/functionsUtil.js';
 import {sendPasswordResetRequestTemplate} from '../services/email/sendEmails.js';
 import {sendPasswordResetSuccessTemplate} from '../services/email/sendEmails.js';
 import {sendVerificationEmailTemplate} from '../services/email/sendEmails.js';
 import {sendWelcomeEmailTemplate} from '../services/email/sendEmails.js';
+import {delete_file, upload_file} from '../configs/cloudinaryConfig.js';
 
 export const signUpUser = asyncHandler(async (req, res, next) => {
    const {fullname, email, password} = req.body;
@@ -70,14 +71,14 @@ export const signUpUser = asyncHandler(async (req, res, next) => {
 });
 
 export const verifyEmail = asyncHandler(async (req, res, next) => {
-   const { code } = req.body;
+   const {code} = req.body;
    if (!code) {
       return next(messageHandler('Code is required!', 401));
    }
 
    const user = await User.findOne({
       verificationToken: code,
-      verificationTokenExpiresAt: { $gt: Date.now() },
+      verificationTokenExpiresAt: {$gt: Date.now()}
    });
 
    if (!user) {
@@ -94,13 +95,13 @@ export const verifyEmail = asyncHandler(async (req, res, next) => {
 });
 
 export const signInUser = asyncHandler(async (req, res, next) => {
-   const { email, password } = req.body;
+   const {email, password} = req.body;
 
    if (!email) {
       return next(messageHandler('Email is required', 400));
    }
    if (validateEmail(email).isValid === false) {
-      const { error } = validateEmail(email);
+      const {error} = validateEmail(email);
       return next(messageHandler(error, 406));
    }
 
@@ -108,11 +109,11 @@ export const signInUser = asyncHandler(async (req, res, next) => {
       return next(messageHandler('Password is required', 400));
    }
    if (validatePassword(password).isValid === false) {
-      const { error } = validatePassword(password);
+      const {error} = validatePassword(password);
       return next(messageHandler(error, 406));
    }
 
-   const isValidUser = await User?.findOne({ email }).select('+password');
+   const isValidUser = await User?.findOne({email}).select('+password');
    if (!isValidUser) {
       return next(messageHandler('User not found!', 404));
    }
@@ -143,13 +144,13 @@ export const signOutUser = asyncHandler(async (req, res, next) => {
 
    res.cookie('write_place_access', null, {
       expires: new Date(Date.now()),
-      httpOnly: true,
+      httpOnly: true
    });
 
    res.status(200).json({
       message: `${getFirstName(user?.fullname)} signed out successfully!`,
       success: true,
-      isLoggedIn: user.isLoggedIn,
+      isLoggedIn: user.isLoggedIn
    });
 });
 
@@ -163,12 +164,12 @@ export const getCurrentUserProfile = asyncHandler(async (req, res, next) => {
    res.status(200).json({
       message: `${user?.fullname} retrieved profile successfully!`,
       success: true,
-      user: user,
+      user: user
    });
 });
 
 export const updateCurrentUserPassword = asyncHandler(async (req, res, next) => {
-   const { oldPassword, newPassword } = req.body;
+   const {oldPassword, newPassword} = req.body;
    const user = await User.findById(req.user.id).select('+password');
 
    if (!user) {
@@ -184,7 +185,7 @@ export const updateCurrentUserPassword = asyncHandler(async (req, res, next) => 
       return next(messageHandler('New password is required', 400));
    }
    if (validatePassword(newPassword).isValid === false) {
-      const { error } = validatePassword(newPassword);
+      const {error} = validatePassword(newPassword);
       return next(messageHandler(error, 406));
    }
 
@@ -194,22 +195,57 @@ export const updateCurrentUserPassword = asyncHandler(async (req, res, next) => 
    setCookieAndToken(user, res, 200);
 });
 export const updateCurrentUserProfile = asyncHandler(async (req, res, next) => {
-   const { fullname, email } = req.body;
+   const {fullname, email, profile, socialLinks} = req.body;
+   const user = await User.findById(req.user.id)
 
-   if(!fullname) {
-      return next(messageHandler('Fullname is required', 400));
-   }
-   if (validateFullname(fullname).isValid === false) {
-      const { error } = validateFullname(fullname);
-      return next(messageHandler(error, 406));
+   if (!user) {
+      return next(messageHandler('User not found!', 404));
    }
 
-   if(!email) {
-      return next(messageHandler('Email is required', 400));
+   if (fullname !== undefined) {
+      if (validateFullname(fullname).isValid === false) {
+         const {error} = validateFullname(fullname);
+         return next(messageHandler(error, 406));
+      }
    }
-   if (validateEmail(email).isValid === false) {
-      const { error } = validateEmail(email);
-      return next(messageHandler(error, 406));
+
+   if (email !== undefined) {
+      if (validateEmail(email).isValid === false) {
+         const {error} = validateEmail(email);
+         return next(messageHandler(error, 406));
+      }
+   }
+
+   const newUserData = {
+      fullname,
+      email
+   };
+
+   if (profile !== undefined) {
+      if (profile.bio) {
+         newUserData.profile.bio = profile.bio;
+      }
+      if (profile.image) {
+         if (user.profile.image.url) {
+            await delete_file(req.user.profile.image.public_id);
+            const result = await upload_file(profile.image, {
+               folder: 'mern_write_place/users',
+               width: 150,
+               crop: 'scale'
+            });
+            newUserData.profile.image.public_id = result.public_id;
+            newUserData.profile.image.url = result.url;
+         }
+      }
+   }
+
+   if (socialLinks !== undefined) {
+      if (socialLinks.github) {
+         newUserData.socialLinks.github = socialLinks.github
+      }
+      if (socialLinks.website) {
+         newUserData.socialLinks.website = socialLinks.website;
+      }
    }
 
    /******************** find out if an user already exists ********************/
@@ -219,25 +255,16 @@ export const updateCurrentUserProfile = asyncHandler(async (req, res, next) => {
       return next(messageHandler('User already exists!', 409));
    }
 
-   const userNewData = {
-      fullname,
-      email,
-   };
-
-   const user = await User.findByIdAndUpdate(req.user.id, userNewData, {
+   const validUser = await User.findByIdAndUpdate(req.user.id, userNewData, {
       new: true,
       runValidators: true,
-      useFindAndModify: false,
+      useFindAndModify: false
    }).select('-password');
 
-   if (!user) {
-      return next(messageHandler('User not found!', 404));
-   }
-
    res.status(200).json({
-      message: `${user?.fullname} updated profile successfully!`,
+      message: `${validUser?.fullname} updated profile successfully!`,
       success: true,
-      user: user,
+      user: validUser
    });
 });
 
@@ -247,7 +274,7 @@ export const sendPasswordReset = asyncHandler(async (req, res, next) => {
       return next(messageHandler('Email is required', 400));
    }
    if (validateEmail(email).isValid === false) {
-      const { error } = validateEmail(email);
+      const {error} = validateEmail(email);
       return next(messageHandler(error, 406));
    }
 
@@ -257,7 +284,7 @@ export const sendPasswordReset = asyncHandler(async (req, res, next) => {
    }
 
    const resetPasswordToken = isValidUser.generateResetPasswordToken();
-   await isValidUser.save({ validateBeforeSave: false });
+   await isValidUser.save({validateBeforeSave: false});
 
    const resetPasswordURL = `${process.env.FRONTEND_URL}/api/v1.0/auth/password/reset/${resetPasswordToken}`;
    await sendPasswordResetRequestTemplate(isValidUser, resetPasswordURL, res, next);
@@ -271,7 +298,7 @@ export const verifyTokenAndResetPassword = asyncHandler(async (req, res, next) =
 
    const isValidUser = await User.findOne({
       resetPasswordToken,
-      resetPasswordExpiresAt: { $gt: Date.now() }
+      resetPasswordExpiresAt: {$gt: Date.now()}
    });
    if (!isValidUser) {
       return next(messageHandler('Token is invalid or has expired!', 400));
@@ -281,14 +308,14 @@ export const verifyTokenAndResetPassword = asyncHandler(async (req, res, next) =
       return next(messageHandler('Password is required', 400));
    }
    if (validatePassword(password).isValid === false) {
-      const { error } = validatePassword(password);
+      const {error} = validatePassword(password);
       return next(messageHandler(error, 406));
    }
    if (!confirmedPassword) {
       return next(messageHandler('Confirmed password is required!', 400));
    }
    if (password !== confirmedPassword) {
-      return next (messageHandler('Confirmed password does not match password!', 400));
+      return next(messageHandler('Confirmed password does not match password!', 400));
    }
 
    isValidUser.password = password;
@@ -312,12 +339,12 @@ export const getAllUsersAdmin = asyncHandler(async (req, res, next) => {
       message: 'Admin - all users retrieved successfully!',
       success: true,
       count: count,
-      users: users,
+      users: users
    });
 });
 
 export const getSingleUserAdmin = asyncHandler(async (req, res, next) => {
-   const { userId } = req.params;
+   const {userId} = req.params;
    const user = await User.findById(userId).select('-password');
 
    if (!user) {
@@ -329,7 +356,7 @@ export const getSingleUserAdmin = asyncHandler(async (req, res, next) => {
    res.status(200).json({
       message: `Admin -  Retrieved ${user?.fullname}'s profile successfully! `,
       success: true,
-      user: user,
+      user: user
    });
 });
 
@@ -344,14 +371,14 @@ export const updateUserProfileAdmin = asyncHandler(async (req, res, next) => {
 
    if (fullname) {
       if (validateFullname(fullname).isValid === false) {
-         const { error } = validateFullname(fullname);
-         return next(messageHandler( error, 406));
+         const {error} = validateFullname(fullname);
+         return next(messageHandler(error, 406));
       }
    }
 
    if (email) {
       if (validateEmail(email).isValid === false) {
-         const { error } = validateEmail(email);
+         const {error} = validateEmail(email);
          return next(messageHandler(error, 406));
       }
    }
@@ -365,13 +392,13 @@ export const updateUserProfileAdmin = asyncHandler(async (req, res, next) => {
    const userNewData = {
       fullname: fullname || user?.fullname,
       email: email || user?.email,
-      role: role || user?.role,
+      role: role || user?.role
    };
 
    const updatedUser = await User.findByIdAndUpdate(userId, userNewData, {
       new: true,
       runValidators: true,
-      useFindAndModify: false,
+      useFindAndModify: false
    }).select('-password');
 
 
@@ -383,19 +410,19 @@ export const updateUserProfileAdmin = asyncHandler(async (req, res, next) => {
 });
 
 export const deleteUserAdmin = asyncHandler(async (req, res, next) => {
-   const { userId } = req.params;
+   const {userId} = req.params;
    const user = await User.findById(userId).select('+password');
 
    if (!user) {
       return next(
-         messageHandler(`User not found with id: ${userId}`,404));
+         messageHandler(`User not found with id: ${userId}`, 404));
    }
 
-   await User.deleteOne({ _id: user._id });
+   await User.deleteOne({_id: user._id});
 
    res.status(200).json({
       message: 'Admin - user deleted successfully!',
       success: true,
-      user: {},
+      user: {}
    });
 });

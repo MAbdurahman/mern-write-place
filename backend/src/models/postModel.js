@@ -49,7 +49,7 @@ const postSchema = new Schema(
          index: true
       },
       coverImage: {
-         publicId: {
+         public_id: {
             type: String,
             default: ''
          },

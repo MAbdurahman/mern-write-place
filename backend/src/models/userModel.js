@@ -3,7 +3,6 @@ import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import validator from 'validator';
-import moment from 'moment';
 
 /****************************** schema ******************************/
 const userSchema = new Schema({
@@ -41,7 +40,7 @@ const userSchema = new Schema({
             default: ''
          },
          image: {
-            publicId: {
+            public_id: {
                type: String,
                default: ''
             },

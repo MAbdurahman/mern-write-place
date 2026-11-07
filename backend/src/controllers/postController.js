@@ -5,11 +5,25 @@ import messageHandler from '../utils/messageHandlerUtil.js';
 
 
 
-export const getAllPosts = asyncHandler(async (req, res, next) => {});
+export const getAllPosts = asyncHandler(async (req, res, next) => {
+
+});
 
 export const getSinglePost = asyncHandler(async (req, res, next) => {});
 
-export const getAllPostsAdmin = asyncHandler(async (req, res, next) => {});
+export const getAllPostsAdmin = asyncHandler(async (req, res, next) => {
+   const posts = await Post.find({});
+
+   if (!posts) {
+      return next(messageHandler('This resource not found!', 404));
+   }
+
+   res.status(200).json({
+      success: true,
+      message: 'Successfully retrieved all posts!',
+      posts
+   });
+});
 
 export const getSinglePostAdmin = asyncHandler(async (req, res, next) => {});
 
