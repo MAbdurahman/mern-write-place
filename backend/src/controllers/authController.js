@@ -15,6 +15,7 @@ import {sendPasswordResetSuccessTemplate} from '../services/email/sendEmails.js'
 import {sendVerificationEmailTemplate} from '../services/email/sendEmails.js';
 import {sendWelcomeEmailTemplate} from '../services/email/sendEmails.js';
 import {delete_file, upload_file} from '../configs/cloudinaryConfig.js';
+import ApiError from '../utils/apiErrorUtil.js';
 
 export const signUpUser = asyncHandler(async (req, res, next) => {
    const {fullname, email, password} = req.body;
@@ -194,79 +195,104 @@ export const updateCurrentUserPassword = asyncHandler(async (req, res, next) => 
 
    setCookieAndToken(user, res, 200);
 });
+
+
+
 export const updateCurrentUserProfile = asyncHandler(async (req, res, next) => {
-   const {fullname, email, profile, socialLinks} = req.body;
-   const user = await User.findById(req.user.id)
+   const { fullname, email, profile, socialLinks } = req.body;
+
+   const user = await User.findById(req.user.id);
 
    if (!user) {
       return next(messageHandler('User not found!', 404));
    }
 
    if (fullname !== undefined) {
-      if (validateFullname(fullname).isValid === false) {
-         const {error} = validateFullname(fullname);
-         return next(messageHandler(error, 406));
+      const fullnameValidation = validateFullname(fullname);
+
+      if (!fullnameValidation.isValid) {
+         return next(messageHandler(fullnameValidation.error, 406));
       }
    }
 
    if (email !== undefined) {
-      if (validateEmail(email).isValid === false) {
-         const {error} = validateEmail(email);
-         return next(messageHandler(error, 406));
+      const emailValidation = validateEmail(email);
+
+      if (!emailValidation.isValid) {
+         return next(messageHandler(emailValidation.error, 406));
       }
    }
 
-   const newUserData = {
-      fullname,
-      email
-   };
+   const newUserData = {};
+
+   if (fullname !== undefined) newUserData.fullname = fullname;
+   if (email !== undefined) newUserData.email = email;
 
    if (profile !== undefined) {
-      if (profile.bio) {
+      newUserData.profile = {
+         bio: user.profile?.bio || '',
+         image: user.profile?.image || {},
+      };
+
+      if (profile.bio !== undefined) {
          newUserData.profile.bio = profile.bio;
       }
+
       if (profile.image) {
-         if (user.profile.image.url) {
-            await delete_file(req.user.profile.image.public_id);
-            const result = await upload_file(profile.image, {
-               folder: 'mern_write_place/users',
-               width: 150,
-               crop: 'scale'
-            });
-            newUserData.profile.image.public_id = result.public_id;
-            newUserData.profile.image.url = result.url;
+         const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
+
+         if (profile.image.size > MAX_IMAGE_SIZE) {
+            return next(new ApiError("Image must be 10 MB or smaller!", 400));
          }
+
+         if (user.profile?.image?.public_id) {
+            await delete_file(user.profile.image.public_id);
+         }
+
+         const result = await upload_file(
+            profile.image,
+            "mern_write_place/users"
+         );
+
+         newUserData.profile.image = {
+            public_id: result.public_id,
+            url: result.secure_url,
+         };
       }
    }
 
    if (socialLinks !== undefined) {
-      if (socialLinks.github) {
-         newUserData.socialLinks.github = socialLinks.github
-      }
-      if (socialLinks.website) {
-         newUserData.socialLinks.website = socialLinks.website;
+      newUserData.socialLinks = {
+         github: socialLinks.github ?? user.socialLinks?.github ?? '',
+         website: socialLinks.website ?? user.socialLinks?.website ?? '',
+      };
+   }
+
+   // Only reject an email that belongs to ANOTHER user.
+   if (email !== undefined && email !== user.email) {
+      const userAlreadyExists = await User.findOne({ email });
+
+      if (userAlreadyExists) {
+         return next(messageHandler('User already exists!', 409));
       }
    }
 
-   /******************** find out if an user already exists ********************/
-   const userAlreadyExists = await User?.findOne({email});
-
-   if (userAlreadyExists) {
-      return next(messageHandler('User already exists!', 409));
-   }
-
-   const validUser = await User.findByIdAndUpdate(req.user.id, userNewData, {
-      new: true,
-      runValidators: true,
-      useFindAndModify: false
-   }).select('-password');
+   const validUser = await User.findByIdAndUpdate(
+      req.user.id,
+      newUserData,
+      {
+         new: true,
+         runValidators: true,
+      }
+   ).select('-password');
 
    res.status(200).json({
-      message: `${validUser?.fullname} updated profile successfully!`,
+      message: `${validUser.fullname} updated profile successfully!`,
       success: true,
-      user: validUser
+      user: validUser,
    });
 });
+
 
 export const sendPasswordReset = asyncHandler(async (req, res, next) => {
    const {email} = req.body;

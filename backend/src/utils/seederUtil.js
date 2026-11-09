@@ -1,6 +1,7 @@
 /************************* imports *************************/
 import dotenv from 'dotenv';
 import colors from 'colors';
+import slugify from 'slugify';
 import connectDatabase from '../configs/databaseConfig.js';
 import Post from '../models/postModel.js';
 import User from '../models/userModel.js';
@@ -17,20 +18,28 @@ connectDatabase().then(() => {});
 /********************** insert resources to the database **********************/
 const insertSeededResources = async () => {
    try {
-      /*await Post?.deleteMany();*/
-      await User?.deleteMany();
-      await User?.insertMany(users);
+      await Post.deleteMany({});
+      await User.deleteMany({});
 
-      /*const createdUsers = await User?.insertMany(users);*/
-      /*const adminUser = createdUsers[0]?._id;*/
+      const createdUsers = await User?.insertMany(users);
 
-/*      const createdPosts = posts?.map(post => {
+      if (!createdUsers.length) {
+         throw new Error(`No users were created!`.red.italic);
+      }
+
+      const adminUser = createdUsers[0]?._id;
+
+      const createdPosts = posts?.map(post => {
          return {
             ...post,
-            author: adminUser
+            author: adminUser,
+            slug: slugify(post.title, {
+               lower: true,
+               strict: true,
+            }),
          }
       });
-      await Post?.insertMany(createdPosts);*/
+      await Post?.insertMany(createdPosts);
 
       console.log(`  ➔  Seeded Data:  Successfully inserted data to database!`.green.italic);
       process.exit(0);
@@ -43,8 +52,8 @@ const insertSeededResources = async () => {
 /********************** delete resources from the database **********************/
 const deleteSeededResources = async () => {
    try {
-      /*await Post?.deleteMany();*/
-      await User?.deleteMany();
+      await Post.deleteMany({});
+      await User.deleteMany({});
 
       console.log(`  ➔  Seeded Data:  Successfully deleted data from database!`.green.italic);
       process.exit(0);

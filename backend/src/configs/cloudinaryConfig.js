@@ -9,7 +9,6 @@ const connectCloudinary = async () => {
    });
 };
 
-
 export const upload_file = (file, folder) => {
    return new Promise((resolve, reject) => {
       cloudinary.v2.uploader.upload(file, (result) => {
@@ -29,6 +28,5 @@ export const delete_file = async (file) => {
       return true;
    }
 }
-
 
 export default connectCloudinary;

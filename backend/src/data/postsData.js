@@ -1,196 +1,285 @@
 const postsData = [
+
    {
-      title: 'Things We Do For Love (Kaikella rakkaudella)',
-      bannerImage: 'http://dummyimage.com/197x100.png/dddddd/000000',
-      description: 'Freshly cut carrot sticks, perfect for snacking.',
-      content: []
+      title: 'Getting Started with Semantic HTML',
+      excerpt: 'Learn how semantic HTML improves accessibility, structure, and SEO.',
+      content:
+         'Semantic HTML uses meaningful elements such as header, main, article, section, nav, and footer. These elements make your content easier for browsers, search engines, and assistive technologies to understand.',
+      category: 'html',
+      coverImage: {
+         public_id: '',
+         url: ''
+      },
+      views: 0,
+      likes: [],
+      author: 'REPLACE_WITH_USER_ID',
+      status: 'published',
+      tags: ['html', 'semantic-html', 'accessibility'],
+      readCount: 0
    },
    {
-      title: 'Knock on Wood',
-      bannerImage: 'http://dummyimage.com/102x100.png/dddddd/000000',
-      description: 'Twisted pasta perfect for salads and pasta dishes.',
-      content: [{}]
+      title: 'HTML Forms: A Practical Beginner Guide',
+      excerpt: 'Build accessible and useful forms with labels, inputs, validation, and buttons.',
+      content:
+         'HTML forms collect user input through elements such as form, input, textarea, select, and button. Always pair fields with labels and choose the correct input type for a better user experience.',
+      category: 'html',
+      coverImage: {
+         public_id: '',
+         url: ''
+      },
+      views: 0,
+      likes: [],
+      author: 'REPLACE_WITH_USER_ID',
+      status: 'published',
+      tags: ['html', 'forms', 'web-development'],
+      readCount: 0
+   },
+
+   {
+      title: 'Understanding CSS Flexbox',
+      excerpt: 'Use Flexbox to create responsive layouts with less CSS.',
+      content:
+         'Flexbox is a one-dimensional layout system that helps you align and distribute items in rows or columns. Common properties include display flex, justify-content, align-items, flex-wrap, and gap.',
+      category: 'css',
+      coverImage: {
+         public_id: '',
+         url: ''
+      },
+      views: 0,
+      likes: [],
+      author: 'REPLACE_WITH_USER_ID',
+      status: 'published',
+      tags: ['css', 'flexbox', 'responsive-design'],
+      readCount: 0
    },
    {
-      title: 'Ciao, Professore! (Io speriamo che me la cavo)',
-      bannerImage: 'http://dummyimage.com/226x100.png/cc0000/ffffff',
-      description: 'Portable induction cooktop for quick heating.',
-      content: [{}]
+      title: 'CSS Grid Layout for Modern Pages',
+      excerpt: 'Create flexible page layouts using rows, columns, and grid areas.',
+      content:
+         'CSS Grid is ideal for two-dimensional layouts. You can define columns and rows, control spacing with gap, and place elements precisely using grid-template-areas or line numbers.',
+      category: 'css',
+      coverImage: {
+         public_id: '',
+         url: ''
+      },
+      views: 0,
+      likes: [],
+      author: 'REPLACE_WITH_USER_ID',
+      status: 'published',
+      tags: ['css', 'css-grid', 'layouts'],
+      readCount: 0
+   },
+
+   {
+      title: 'JavaScript Array Methods You Should Know',
+      excerpt: 'A quick guide to map, filter, reduce, find, and more.',
+      content:
+         'Array methods make JavaScript data manipulation cleaner and easier. Use map to transform values, filter to select values, reduce to calculate a result, and find to retrieve the first matching item.',
+      category: 'javascript',
+      coverImage: {
+         public_id: '',
+         url: ''
+      },
+      views: 0,
+      likes: [],
+      author: 'REPLACE_WITH_USER_ID',
+      status: 'published',
+      tags: ['javascript', 'arrays', 'es6'],
+      readCount: 0
    },
    {
-      title: 'Well Digger\'s Daughter, The (La fille du puisatier)',
-      bannerImage: 'http://dummyimage.com/131x100.png/5fa2dd/ffffff',
-      description: 'Natural mineral salt with a subtle flavor, ideal for cooking and seasoning.',
-      content: []
+      title: 'Understanding JavaScript Async Await',
+      excerpt: 'Write asynchronous JavaScript that is easier to read and maintain.',
+      content:
+         'Async and await provide a clean way to work with promises. Mark a function as async, then use await to pause execution until a promise resolves or rejects inside a try and catch block.',
+      category: 'javascript',
+      coverImage: {
+         public_id: '',
+         url: ''
+      },
+      views: 0,
+      likes: [],
+      author: 'REPLACE_WITH_USER_ID',
+      status: 'published',
+      tags: ['javascript', 'async-await', 'promises'],
+      readCount: 0
+   },
+
+   {
+      title: 'React Components and Props Explained',
+      excerpt: 'Understand reusable React components and how data flows through props.',
+      content:
+         'React applications are built from components. Props let parent components pass data to child components, helping you create reusable and predictable user interface elements.',
+      category: 'react',
+      coverImage: {
+         public_id: '',
+         url: ''
+      },
+      views: 0,
+      likes: [],
+      author: 'REPLACE_WITH_USER_ID',
+      status: 'published',
+      tags: ['react', 'components', 'props'],
+      readCount: 0
    },
    {
-      title: 'Blindsight',
-      bannerImage: 'http://dummyimage.com/154x100.png/cc0000/ffffff',
-      description: 'Personal massager for muscle recovery.',
-      content: []
+      title: 'Managing State with React Hooks',
+      excerpt: 'Use useState and useEffect to manage component state and side effects.',
+      content:
+         'React hooks let functional components manage state and lifecycle behavior. useState stores changing values, while useEffect is useful for fetching data, subscriptions, and other side effects.',
+      category: 'react',
+      coverImage: {
+         public_id: '',
+         url: ''
+      },
+      views: 0,
+      likes: [],
+      author: 'REPLACE_WITH_USER_ID',
+      status: 'published',
+      tags: ['react', 'hooks', 'usestate', 'useeffect'],
+      readCount: 0
+   },
+
+   {
+      title: 'Building an Express Server with Node.js',
+      excerpt: 'Create a simple Express server and define your first API route.',
+      content:
+         'Express is a lightweight Node.js framework for web servers and APIs. Start by creating an app, adding middleware, defining routes, and listening on a port.',
+      category: 'nodejs',
+      coverImage: {
+         public_id: '',
+         url: ''
+      },
+      views: 0,
+      likes: [],
+      author: 'REPLACE_WITH_USER_ID',
+      status: 'published',
+      tags: ['nodejs', 'express', 'api'],
+      readCount: 0
    },
    {
-      'title': 'Children of Hiroshima (Gembaku no ko)',
-      bannerImage: 'http://dummyimage.com/199x100.png/dddddd/000000',
-      description: 'Instant miso soup mix, just add hot water for a warm meal.',
-      content: []
+      title: 'Node.js Environment Variables with dotenv',
+      excerpt: 'Keep secrets and environment-specific configuration out of your source code.',
+      content:
+         'Environment variables let your Node.js application use different configuration values without hardcoding them. The dotenv package loads values from a local environment file into process.env.',
+      category: 'nodejs',
+      coverImage: {
+         public_id: '',
+         url: ''
+      },
+      views: 0,
+      likes: [],
+      author: 'REPLACE_WITH_USER_ID',
+      status: 'published',
+      tags: ['nodejs', 'dotenv', 'environment-variables'],
+      readCount: 0
+   },
+
+   {
+      title: 'MongoDB Documents and Collections',
+      excerpt: 'Understand the basics of MongoDB databases, collections, and documents.',
+      content:
+         'MongoDB stores data as flexible JSON-like documents inside collections. Unlike relational tables, documents in the same collection can have different structures when your application needs flexibility.',
+      category: 'mongodb',
+      coverImage: {
+         public_id: '',
+         url: ''
+      },
+      views: 0,
+      likes: [],
+      author: 'REPLACE_WITH_USER_ID',
+      status: 'published',
+      tags: ['mongodb', 'database', 'nosql'],
+      readCount: 0
    },
    {
-      title: 'Charlie Victor Romeo',
-      bannerImage: 'http://dummyimage.com/155x100.png/5fa2dd/ffffff',
-      description: 'Delicious and tangy marinade for grilling or baking chicken.',
-      content: [{}]
+      title: 'Using Mongoose Models and Schemas',
+      excerpt: 'Define validation rules and interact with MongoDB using Mongoose.',
+      content:
+         'Mongoose schemas describe the structure and validation rules for MongoDB documents. Models created from schemas provide methods for creating, finding, updating, and deleting records.',
+      category: 'mongodb',
+      coverImage: {
+         public_id: '',
+         url: ''
+      },
+      views: 0,
+      likes: [],
+      author: 'REPLACE_WITH_USER_ID',
+      status: 'published',
+      tags: ['mongodb', 'mongoose', 'nodejs'],
+      readCount: 0
+   },
+
+   {
+      title: 'Essential Git Commands for Beginners',
+      excerpt: 'Learn the Git commands needed to track, commit, and share code changes.',
+      content:
+         'Start with git init, git status, git add, and git commit. Use git log to inspect history and git branch to manage separate lines of development.',
+      category: 'git',
+      coverImage: {
+         public_id: '',
+         url: ''
+      },
+      views: 0,
+      likes: [],
+      author: 'REPLACE_WITH_USER_ID',
+      status: 'published',
+      tags: ['git', 'version-control', 'developer-tools'],
+      readCount: 0
    },
    {
-      title: 'Changing Times (Les temps qui changent)',
-      bannerImage: 'http://dummyimage.com/156x100.png/5fa2dd/ffffff',
-      description: 'Reusable wraps for food storage, replacing plastic wraps.',
-      content: [{}]
+      title: 'How to Resolve Git Merge Conflicts',
+      excerpt: 'A practical process for identifying, resolving, and committing merge conflicts.',
+      content:
+         'Merge conflicts occur when Git cannot automatically combine changes. Review the conflict markers, choose or combine the intended code, remove the markers, stage the file, and complete the merge commit.',
+      category: 'git',
+      coverImage: {
+         public_id: '',
+         url: ''
+      },
+      views: 0,
+      likes: [],
+      author: 'REPLACE_WITH_USER_ID',
+      status: 'published',
+      tags: ['git', 'merge-conflicts', 'collaboration'],
+      readCount: 0
+   },
+
+   {
+      title: 'Getting Started with GitHub Repositories',
+      excerpt: 'Create repositories, push local code, and collaborate with other developers.',
+      content:
+         'GitHub repositories host your project files and Git history online. After creating a repository, connect your local project with a remote URL and push your commits.',
+      category: 'github',
+      coverImage: {
+         public_id: '',
+         url: ''
+      },
+      views: 0,
+      likes: [],
+      author: 'REPLACE_WITH_USER_ID',
+      status: 'published',
+      tags: ['github', 'repositories', 'git'],
+      readCount: 0
    },
    {
-      title: 'Different for Girls',
-      bannerImage: 'http://dummyimage.com/161x100.png/ff4444/ffffff',
-      description: 'A tangy sauce made with cranberries and citrus zest, perfect for turkey and chicken dishes.',
-      content: [{}]
-   },
-   {
-      title: 'Louis Theroux: Twilight of the Porn Stars',
-      bannerImage: 'http://dummyimage.com/188x100.png/ff4444/ffffff',
-      description: 'Manual pasta maker for homemade pasta.',
-      content: [{}]
-   },
-   {
-      title: 'Children of Paradise (Les enfants du paradis)',
-      bannerImage: 'http://dummyimage.com/162x100.png/5fa2dd/ffffff',
-      description: 'Ultrasonic diffuser that helps create a calming atmosphere.',
-      content: []
-   },
-   {
-      title: 'Hate (Haine, La)',
-      bannerImage: 'http://dummyimage.com/101x100.png/cc0000/ffffff',
-      description: 'Moisturizing body wash with natural ingredients.',
-      content: []
-   },
-   {
-      title: 'Bruna Surfistinha',
-      bannerImage: 'http://dummyimage.com/122x100.png/5fa2dd/ffffff',
-      description: 'Regulate water temperature for safe and comfortable showers.',
-      content: []
-   },
-   {
-      title: 'Dot the I',
-      bannerImage: 'http://dummyimage.com/140x100.png/cc0000/ffffff',
-      description: 'A delicious creamy dip featuring spinach and artichokes, perfect for parties.',
-      content: []
-   },
-   {
-      title: 'Cannonball',
-      bannerImage: 'http://dummyimage.com/146x100.png/dddddd/000000',
-      description: 'Soft corner protectors to keep babies safe at home.',
-      content: []
-   },
-   {
-      title: 'Backstairs (Hintertreppe)',
-      bannerImage: 'http://dummyimage.com/191x100.png/ff4444/ffffff',
-      description: 'Delicious dark chocolate with creamy nut butter inside.',
-      content: [{}]
-   },
-   {
-      title: 'Chorus, The (Hamsarayan)',
-      bannerImage: 'http://dummyimage.com/117x100.png/ff4444/ffffff',
-      description: 'Magnetic puzzle assembly board for kids.',
-      content: []
-   },
-   {
-      title: 'That\'s Life!',
-      bannerImage: 'http://dummyimage.com/117x100.png/dddddd/000000',
-      description: 'Track your meals and nutrition with this handy food journal.',
-      content: [{}]
-   },
-   {
-      title: 'Shy People',
-      bannerImage: 'http://dummyimage.com/112x100.png/5fa2dd/ffffff',
-      description: 'Lean and versatile ground turkey, perfect for various dishes.',
-      content: []
-   },
-   {
-      title: 'Contact High',
-      bannerImage: 'http://dummyimage.com/162x100.png/dddddd/000000',
-      description: 'Savory sausage links with a hint of maple flavor.',
-      content: [{}]
-   },
-   {
-      title: 'Lunopolis',
-      bannerImage: 'http://dummyimage.com/159x100.png/dddddd/000000',
-      description: 'High-intensity flashlight with adjustable focus and brightness.',
-      content: [{}]
-   },
-   {
-      title: 'Broom-Stick Bunny',
-      bannerImage: 'http://dummyimage.com/124x100.png/dddddd/000000',
-      description: 'Cozy faux fur blanket to add warmth and style to your home.',
-      content: []
-   },
-   {
-      title: 'Thirst (Bakjwi)',
-      bannerImage: 'http://dummyimage.com/184x100.png/ff4444/ffffff',
-      description: 'Healthy snack bars packed with oats and fruit.',
-      content: []
-   },
-   {
-      title: 'Arrays',
-      bannerImage: 'http://dummyimage.com/209x100.png/ff4444/ffffff',
-      description: 'Hand-poured candles made of natural soy wax.',
-      content: []
-   },
-   {
-      title: 'Redemption of General Butt Naked, The',
-      bannerImage: 'http://dummyimage.com/172x100.png/5fa2dd/ffffff',
-      description: 'Light and fluffy popcorn coated in sweet honey butter.',
-      content: []
-   },
-   {
-      title: 'Rickshaw Man, The (Muhomatsu no issho)',
-      bannerImage: 'http://dummyimage.com/182x100.png/5fa2dd/ffffff',
-      description: 'String lights for decorating holiday trees.',
-      content: []
-   },
-   {
-      title: 'Get to Know Your Rabbit',
-      bannerImage: 'http://dummyimage.com/229x100.png/ff4444/ffffff',
-      description: 'A soothing herbal tea made from ginger root.',
-      content: [{}]
-   },
-   {
-      title: 'Chandni Chowk to China',
-      bannerImage: 'http://dummyimage.com/154x100.png/5fa2dd/ffffff',
-      description: 'Comfortable wireless headphones designed for sleeping.',
-      content: []
-   },
-   {
-      title: 'Adanggaman',
-      bannerImage: 'http://dummyimage.com/121x100.png/dddddd/000000',
-      description: 'Spicy chili sauce for an extra kick in your meals.',
-      content: [{}]
-   },
-   {
-      title: 'Times Square',
-      bannerImage: 'http://dummyimage.com/235x100.png/ff4444/ffffff',
-      description: 'Learning tablet with kid-friendly educational apps.',
-      content: []
-   },
-   {
-      title: 'Three Steps Above Heaven (Tres metros sobre el cielo)',
-      bannerImage: 'http://dummyimage.com/179x100.png/cc0000/ffffff',
-      description: 'Nutritious protein bar with cherry and almond flavor, great for on-the-go.',
-      content: [{}]
-   },
-   {
-      title: 'Walk Like a Man',
-      bannerImage: 'http://dummyimage.com/175x100.png/cc0000/ffffff',
-      description: 'Ready-to-bake cookie dough packed with chocolate chips.',
-      content: [{}]
-   }];
+      title: 'Using Pull Requests for Code Review',
+      excerpt: 'Improve collaboration by reviewing changes before merging them into a branch.',
+      content:
+         'A pull request proposes changes from one branch into another. It gives teammates a place to review code, leave comments, request changes, and approve a merge.',
+      category: 'github',
+      coverImage: {
+         public_id: '',
+         url: ''
+      },
+      views: 0,
+      likes: [],
+      author: 'REPLACE_WITH_USER_ID',
+      status: 'published',
+      tags: ['github', 'pull-requests', 'code-review'],
+      readCount: 0
+   }
+   ];
 
 
 export default postsData;

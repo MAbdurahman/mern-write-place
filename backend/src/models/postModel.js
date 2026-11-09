@@ -9,21 +9,18 @@ const postSchema = new Schema(
          trim: true,
          maxlength: [150, 'Title cannot exceed 150 characters.']
       },
-
       slug: {
          type: String,
          unique: true,
          lowercase: true,
          trim: true
       },
-
       excerpt: {
          type: String,
          trim: true,
          maxlength: [300, 'Excerpt cannot exceed 300 characters.'],
          default: ''
       },
-
       content: {
          type: String,
          required: [true, 'Post content is required.']
@@ -56,11 +53,6 @@ const postSchema = new Schema(
          url: {
             type: String,
             default: ''
-         },
-         alt: {
-            type: String,
-            trim: true,
-            default: ''
          }
       },
       views: {
@@ -68,7 +60,6 @@ const postSchema = new Schema(
          default: 0,
          min: 0
       },
-
       likes: [
          {
             type: Schema.Types.ObjectId,
@@ -80,18 +71,15 @@ const postSchema = new Schema(
          ref: 'User',
          required: true
       },
-
       status: {
          type: String,
          enum: ['draft', 'published'],
          default: 'draft'
       },
-
       publishedAt: {
          type: Date,
          default: null
       },
-
       tags: [
          {
             type: String,
@@ -99,7 +87,6 @@ const postSchema = new Schema(
             lowercase: true
          }
       ],
-
       readCount: {
          type: Number,
          default: 0,
