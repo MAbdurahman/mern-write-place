@@ -196,8 +196,6 @@ export const updateCurrentUserPassword = asyncHandler(async (req, res, next) => 
    setCookieAndToken(user, res, 200);
 });
 
-
-
 export const updateCurrentUserProfile = asyncHandler(async (req, res, next) => {
    const { fullname, email, profile, socialLinks } = req.body;
 
@@ -223,19 +221,23 @@ export const updateCurrentUserProfile = asyncHandler(async (req, res, next) => {
       }
    }
 
-   const newUserData = {};
+   const userNewData = {};
 
-   if (fullname !== undefined) newUserData.fullname = fullname;
-   if (email !== undefined) newUserData.email = email;
+   if (fullname !== undefined) {
+      userNewData.fullname = fullname;
+   }
+   if (email !== undefined) {
+      userNewData.email = email;
+   }
 
    if (profile !== undefined) {
-      newUserData.profile = {
+      userNewData.profile = {
          bio: user.profile?.bio || '',
          image: user.profile?.image || {},
       };
 
       if (profile.bio !== undefined) {
-         newUserData.profile.bio = profile.bio;
+         userNewData.profile.bio = profile.bio;
       }
 
       if (profile.image) {
@@ -254,7 +256,7 @@ export const updateCurrentUserProfile = asyncHandler(async (req, res, next) => {
             "mern_write_place/users"
          );
 
-         newUserData.profile.image = {
+         userNewData.profile.image = {
             public_id: result.public_id,
             url: result.secure_url,
          };
@@ -262,7 +264,7 @@ export const updateCurrentUserProfile = asyncHandler(async (req, res, next) => {
    }
 
    if (socialLinks !== undefined) {
-      newUserData.socialLinks = {
+      userNewData.socialLinks = {
          github: socialLinks.github ?? user.socialLinks?.github ?? '',
          website: socialLinks.website ?? user.socialLinks?.website ?? '',
       };
@@ -277,9 +279,9 @@ export const updateCurrentUserProfile = asyncHandler(async (req, res, next) => {
       }
    }
 
-   const validUser = await User.findByIdAndUpdate(
+   const updatedUser = await User.findByIdAndUpdate(
       req.user.id,
-      newUserData,
+      userNewData,
       {
          new: true,
          runValidators: true,
@@ -287,9 +289,9 @@ export const updateCurrentUserProfile = asyncHandler(async (req, res, next) => {
    ).select('-password');
 
    res.status(200).json({
-      message: `${validUser.fullname} updated profile successfully!`,
+      message: `${updatedUser.fullname} updated profile successfully!`,
       success: true,
-      user: validUser,
+      user: updatedUser,
    });
 });
 
@@ -388,48 +390,100 @@ export const getSingleUserAdmin = asyncHandler(async (req, res, next) => {
 
 export const updateUserProfileAdmin = asyncHandler(async (req, res, next) => {
    const {userId} = req.params;
-   const {fullname, email, role} = req.body;
+   const {fullname, email, profile, role, socialLinks} = req.body;
 
    const user = await User.findById(userId);
    if (!user) {
       return next(messageHandler('User not found!', 404));
    }
 
-   if (fullname) {
-      if (validateFullname(fullname).isValid === false) {
-         const {error} = validateFullname(fullname);
-         return next(messageHandler(error, 406));
+   if (fullname !== undefined) {
+      const fullnameValidation = validateFullname(fullname);
+
+      if (!fullnameValidation.isValid) {
+         return next(messageHandler(fullnameValidation.error, 406));
       }
    }
 
-   if (email) {
-      if (validateEmail(email).isValid === false) {
-         const {error} = validateEmail(email);
-         return next(messageHandler(error, 406));
+   if (email !== undefined) {
+      const emailValidation = validateEmail(email);
+
+      if (!emailValidation.isValid) {
+         return next(messageHandler(emailValidation.error, 406));
+      }
+   }
+
+   const userNewData = {};
+
+   if (fullname !== undefined) {
+      userNewData.fullname = fullname;
+   }
+
+   if (email !== undefined) {
+      userNewData.email = email;
+   }
+
+   if (profile !== undefined) {
+      userNewData.profile = {
+         bio: user.profile?.bio || '',
+         image: user.profile?.image || {}
+      }
+
+      if (profile.bio !== undefined) {
+         userNewData.bio = profile.bio;
+      }
+
+      if (profile.image) {
+         const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
+
+         if (profile.image.size > MAX_IMAGE_SIZE) {
+            return next(new ApiError('Image must be 10 MB or smaller!', 400));
+         }
+         if (user.profile?.image?.public_id) {
+            await delete_file(user.profile.image.public_id);
+         }
+         const result = await upload_file(profile.image, 'mern_write_place/users');
+         if (result) {
+            userNewData.profile.image = {
+               public_id: result.public_id,
+               url: result.secure_url
+            };
+         }
       }
    }
 
    if (role) {
       if (!['user', 'admin'].includes(role)) {
-         return next(messageHandler('Invalid role!', 400));
+         return next(messageHandler('Invalid User role!', 400));
       }
    }
 
-   const userNewData = {
-      fullname: fullname || user?.fullname,
-      email: email || user?.email,
-      role: role || user?.role
-   };
+   userNewData.role = role || user?.role;
+
+   if (socialLinks !== undefined) {
+      userNewData.socialLinks = {
+         github: socialLinks.github ?? user.socialLinks?.github ?? '',
+         website: socialLinks.website ?? user.socialLinks?.website ?? ''
+      }
+   }
+
+   /******************** reject if email belongs to another user ********************/
+   if (email !== undefined && email !== user.email) {
+      const userAlreadyExists = await User.findOne({email});
+
+      if (userAlreadyExists) {
+         return next(messageHandler('User already exists!', 409));
+      }
+
+   }
 
    const updatedUser = await User.findByIdAndUpdate(userId, userNewData, {
       new: true,
       runValidators: true,
-      useFindAndModify: false
    }).select('-password');
 
-
    res.status(200).json({
-      message: `Admin - ${updatedUser?.fullname} updated profile successfully!`,
+      message: `Admin - ${updatedUser.fullname}'s updated profile successfully!`,
       success: true,
       user: updatedUser
    });
