@@ -270,7 +270,7 @@ export const updateCurrentUserProfile = asyncHandler(async (req, res, next) => {
       };
    }
 
-   // Only reject an email that belongs to ANOTHER user.
+   /************ only reject an email that belongs to ANOTHER user. *************/
    if (email !== undefined && email !== user.email) {
       const userAlreadyExists = await User.findOne({ email });
 
