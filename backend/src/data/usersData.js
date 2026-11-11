@@ -34,6 +34,12 @@ const usersData = [
       role: 'user'
    },
    {
+      fullname: 'Badiat Al-Jamal',
+      email: 'badiataljamal@gmail.com',
+      password: bcrypt.hashSync('Aa!2qwer', 10),
+      role: 'user'
+   },
+   {
       fullname: 'Henry Martin',
       email: 'henrymartin@gmail.com',
       password: bcrypt.hashSync('Aa!2qwer', 10),
@@ -64,8 +70,20 @@ const usersData = [
       role: 'user'
    },
    {
+      fullname: 'Lakshmi Punja',
+      email: 'lakshmipunja@gmail.com',
+      password: bcrypt.hashSync('Aa!2qwer', 10),
+      role: 'user'
+   },
+   {
       fullname: 'Isabella Brown',
       email: 'isabellabrown@gmail.com',
+      password: bcrypt.hashSync('Aa!2qwer', 10),
+      role: 'user'
+   },
+   {
+      fullname: 'Omarah Abdus-Salaam',
+      email: 'omarahabdussalaam@gmail.com',
       password: bcrypt.hashSync('Aa!2qwer', 10),
       role: 'user'
    },
