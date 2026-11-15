@@ -2,6 +2,8 @@ import express from 'express';
 import {
    getSinglePost,
    getAllPosts,
+   getPostBySlug,
+   getPostByTag,
    createPostAdmin,
    updatePostAdmin,
    deletePostAdmin, getAllPostsAdmin, getSinglePostAdmin
@@ -14,6 +16,8 @@ const router = express.Router();
 /************************** post routes **************************/
 router.get('/posts', getAllPosts);
 router.get('/posts/:postId', getSinglePost);
+router.get('/posts/slug/:slug', getPostBySlug);
+router.get('/posts/tag/:tag', getPostByTag);
 
 /************************* admin routes *************************/
 router.get('admin/posts', authenticateUser, authorizeRoles('admin'), getAllPostsAdmin);

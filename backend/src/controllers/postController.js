@@ -207,4 +207,34 @@ export const getPostBySlug = asyncHandler(async (req, res, next) => {
       success: true,
       post
    });
+})
+
+export const getPostByTag = asyncHandler(async (req, res, next) => {
+   const post = await Post.findOneAndUpdate(
+      {
+         tags: req.params.tag,
+         status: 'published'
+      },
+      {
+         $inc: {
+            views: 1,
+            readCount: 1
+         }
+      },
+      {
+         new: true,
+         runValidators: true
+      }
+   ).populate('author', 'fullname profile.image.url');
+
+   if (!post) {
+      return next(messageHandler('Post not found!', 404));
+   }
+
+   res.status(200).json({
+      message: 'Post updated successfully!',
+      success: true,
+      post
+   });
+
 });
