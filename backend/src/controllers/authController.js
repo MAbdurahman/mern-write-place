@@ -437,7 +437,7 @@ export const updateUserProfileAdmin = asyncHandler(async (req, res, next) => {
          const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
 
          if (profile.image.size > MAX_IMAGE_SIZE) {
-            return next(new ApiError('Image must be 10 MB or smaller!', 400));
+
          }
          if (user.profile?.image?.public_id) {
             await delete_file(user.profile.image.public_id);
