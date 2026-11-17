@@ -41,7 +41,7 @@ const postSchema = new Schema(
                'git',
                'github'
             ],
-            message: 'Please select a valid category.'
+            message: `Must be one of: html, css, javascript, react, nodejs, mongodb, git, github.`
          },
          index: true
       },
