@@ -10,6 +10,7 @@ import {
 } from '../controllers/authController.js';
 
 import {authenticateUser, authorizeRoles} from '../middlewares/authMiddleware.js';
+
 /************************* variables *************************/
 const router = express.Router();
 
@@ -19,7 +20,7 @@ router.post('/auth/sign-in', signInUser);
 router.post('/auth/sign-out', authenticateUser, signOutUser);
 router.get('/auth/me', authenticateUser, getCurrentUserProfile);
 router.patch('/auth/me/password', authenticateUser, updateCurrentUserPassword);
-router.put('/auth/me', authenticateUser, updateCurrentUserProfile);
+router.patch('/auth/me', authenticateUser, updateCurrentUserProfile);
 
 router.post("/auth/password/forgot", sendPasswordReset);
 router.patch("/auth/password/reset/:token", verifyTokenAndResetPassword);

@@ -49,10 +49,11 @@ const userSchema = new Schema({
                default: ''
             }
          },
-         socialLinks: {
-            github: {type: String, default: ''},
-            website: {type: String, default: ''}
-         }
+
+      },
+      socialLinks: {
+         github: {type: String, default: ''},
+         website: {type: String, default: ''}
       },
       lastLoginTime: {
          type: String,

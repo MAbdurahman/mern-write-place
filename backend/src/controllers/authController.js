@@ -197,7 +197,23 @@ export const updateCurrentUserPassword = asyncHandler(async (req, res, next) => 
 });
 
 export const updateCurrentUserProfile = asyncHandler(async (req, res, next) => {
-   const { fullname, email, profile, socialLinks } = req.body;
+
+   const body = req.body ?? {};
+
+   const { fullname, email } = body;
+
+   const profile = {
+      bio: body['profile[bio]'],
+   };
+
+   const socialLinks = {
+      github: body['socialLinks[github]'],
+      website: body['socialLinks[website]'],
+   };
+
+   // Safe even if no file is included:
+   const image = req.files?.['profile[image]'];
+
 
    const user = await User.findById(req.user.id);
 
@@ -230,7 +246,7 @@ export const updateCurrentUserProfile = asyncHandler(async (req, res, next) => {
       userNewData.email = email;
    }
 
-   if (profile !== undefined) {
+   if (profile.bio !== undefined || image) {
       userNewData.profile = {
          bio: user.profile?.bio || '',
          image: user.profile?.image || {},
@@ -240,11 +256,11 @@ export const updateCurrentUserProfile = asyncHandler(async (req, res, next) => {
          userNewData.profile.bio = profile.bio;
       }
 
-      if (profile.image) {
+      if (image) {
          const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
 
-         if (profile.image.size > MAX_IMAGE_SIZE) {
-            return next(new ApiError("Image must be 10 MB or smaller!", 400));
+         if (image.size > MAX_IMAGE_SIZE) {
+            return next(new ApiError('Image must be 10 MB or smaller!', 400));
          }
 
          if (user.profile?.image?.public_id) {
@@ -252,9 +268,11 @@ export const updateCurrentUserProfile = asyncHandler(async (req, res, next) => {
          }
 
          const result = await upload_file(
-            profile.image,
-            "mern_write_place/users"
+            image,
+            'mern-write-place/users/'
          );
+
+         console.log('cloudinary', result);
 
          userNewData.profile.image = {
             public_id: result.public_id,
@@ -263,7 +281,10 @@ export const updateCurrentUserProfile = asyncHandler(async (req, res, next) => {
       }
    }
 
-   if (socialLinks !== undefined) {
+   if (
+      socialLinks.github !== undefined ||
+      socialLinks.website !== undefined
+   ) {
       userNewData.socialLinks = {
          github: socialLinks.github ?? user.socialLinks?.github ?? '',
          website: socialLinks.website ?? user.socialLinks?.website ?? '',
@@ -283,7 +304,7 @@ export const updateCurrentUserProfile = asyncHandler(async (req, res, next) => {
       req.user.id,
       userNewData,
       {
-         new: true,
+         returnDocument: 'after',
          runValidators: true,
       }
    ).select('-password');
@@ -389,108 +410,114 @@ export const getSingleUserAdmin = asyncHandler(async (req, res, next) => {
 });
 
 export const updateUserProfileAdmin = asyncHandler(async (req, res, next) => {
-   const {userId} = req.params;
-   const {fullname, email, profile, role, socialLinks} = req.body;
+   const { userId } = req.params;
+   const body = req.body ?? {};
+
+   const { fullname, email, role } = body;
+
+   const bio = body['profile[bio]'];
+   const github = body['socialLinks[github]'];
+   const website = body['socialLinks[website]'];
+   const image = req.files?.['profile[image]'];
 
    const user = await User.findById(userId);
+
    if (!user) {
       return next(messageHandler('User not found!', 404));
    }
 
-   if (fullname !== undefined) {
-      const fullnameValidation = validateFullname(fullname);
+   const updates = {};
 
-      if (!fullnameValidation.isValid) {
-         return next(messageHandler(fullnameValidation.error, 406));
+   if (fullname !== undefined) {
+      const validation = validateFullname(fullname);
+
+      if (!validation.isValid) {
+         return next(messageHandler(validation.error, 406));
       }
+
+      updates.fullname = fullname;
    }
 
    if (email !== undefined) {
-      const emailValidation = validateEmail(email);
+      const validation = validateEmail(email);
 
-      if (!emailValidation.isValid) {
-         return next(messageHandler(emailValidation.error, 406));
-      }
-   }
-
-   const userNewData = {};
-
-   if (fullname !== undefined) {
-      userNewData.fullname = fullname;
-   }
-
-   if (email !== undefined) {
-      userNewData.email = email;
-   }
-
-   if (profile !== undefined) {
-      userNewData.profile = {
-         bio: user.profile?.bio || '',
-         image: user.profile?.image || {}
+      if (!validation.isValid) {
+         return next(messageHandler(validation.error, 406));
       }
 
-      if (profile.bio !== undefined) {
-         userNewData.bio = profile.bio;
-      }
+      const existingUser = await User.findOne({
+         email,
+         _id: { $ne: userId },
+      });
 
-      if (profile.image) {
-         const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
-
-         if (profile.image.size > MAX_IMAGE_SIZE) {
-
-         }
-         if (user.profile?.image?.public_id) {
-            await delete_file(user.profile.image.public_id);
-         }
-         const result = await upload_file(profile.image, 'mern_write_place/users');
-         if (result) {
-            userNewData.profile.image = {
-               public_id: result.public_id,
-               url: result.secure_url
-            };
-         }
-      }
-   }
-
-   if (role) {
-      if (!['user', 'admin'].includes(role)) {
-         return next(messageHandler('Invalid User role!', 400));
-      }
-   }
-
-   userNewData.role = role || user?.role;
-
-   if (socialLinks !== undefined) {
-      userNewData.socialLinks = {
-         github: socialLinks.github ?? user.socialLinks?.github ?? '',
-         website: socialLinks.website ?? user.socialLinks?.website ?? ''
-      }
-   }
-
-   /******************** reject if email belongs to another user ********************/
-   if (email !== undefined && email !== user.email) {
-      const userAlreadyExists = await User.findOne({email});
-
-      if (userAlreadyExists) {
+      if (existingUser) {
          return next(messageHandler('User already exists!', 409));
       }
 
+      updates.email = email;
    }
 
-   const updatedUser = await User.findByIdAndUpdate(userId, userNewData, {
-      new: true,
-      runValidators: true,
-   }).select('-password');
+   if (role !== undefined) {
+      if (!['user', 'admin'].includes(role)) {
+         return next(messageHandler('Invalid user role!', 400));
+      }
+
+      updates.role = role;
+   }
+
+   if (bio !== undefined) {
+      updates['profile.bio'] = bio;
+   }
+
+   if (github !== undefined) {
+      updates['socialLinks.github'] = github;
+   }
+
+   if (website !== undefined) {
+      updates['socialLinks.website'] = website;
+   }
+
+   if (image) {
+      const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
+
+      if (image.size > MAX_IMAGE_SIZE) {
+         return next(new ApiError('Image must be 10 MB or smaller!', 400));
+      }
+
+      if (user.profile?.image?.public_id) {
+         await delete_file(user.profile.image.public_id);
+      }
+
+      const result = await upload_file(image, 'mern-write-place/users/');
+
+      updates['profile.image'] = {
+         public_id: result.public_id,
+         url: result.secure_url,
+      };
+   }
+
+   if (Object.keys(updates).length === 0) {
+      return next(messageHandler('No update fields were provided.', 400));
+   }
+
+   const updatedUser = await User.findByIdAndUpdate(
+      userId,
+      { $set: updates },
+      {
+         returnDocument: 'after',
+         runValidators: true,
+      }
+   ).select('-password');
 
    res.status(200).json({
-      message: `Admin - ${updatedUser.fullname}'s updated profile successfully!`,
       success: true,
-      user: updatedUser
+      message: `Admin updated ${updatedUser.fullname}'s profile successfully!`,
+      user: updatedUser,
    });
 });
 
 export const deleteUserAdmin = asyncHandler(async (req, res, next) => {
-   const {userId} = req.params;
+   const { userId } = req.params;
    const user = await User.findById(userId).select('+password');
 
    if (!user) {

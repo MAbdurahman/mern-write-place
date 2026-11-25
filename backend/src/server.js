@@ -23,7 +23,10 @@ const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost';
 
 /************************* connect MongoDB and Cloudinary *************************/
 connectDatabase().then(() => {});
-connectCloudinary().then(() => {});
+connectCloudinary().catch((error) => {
+   console.error(error);
+});
+
 /********************************** app listening *********************************/
 const server = app.listen(PORT, () => {
    console.log(`  ➔  Server:  Listening at ${BACKEND_URL}:${PORT} in ${NODE_ENV} mode!`.italic.bold.yellow);

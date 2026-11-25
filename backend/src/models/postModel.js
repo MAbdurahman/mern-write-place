@@ -41,7 +41,7 @@ const postSchema = new Schema(
                'git',
                'github'
             ],
-            message: `Must be one of: html, css, javascript, react, nodejs, mongodb, git, github.`
+            message: `Category must be one of: html, css, javascript, react, nodejs, mongodb, git, github.`
          },
          index: true
       },

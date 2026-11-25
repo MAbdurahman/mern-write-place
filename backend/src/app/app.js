@@ -6,6 +6,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import expressMongoSanitize from '@exortek/express-mongo-sanitize';
 import cookieParser from 'cookie-parser';
+import fileUpload from 'express-fileupload';
 import logger from './../middlewares/loggerMiddleware.js';
 import errorsMiddleware from '../middlewares/errorsMiddleware.js';
 
@@ -52,6 +53,14 @@ app.use(
 app.set('query parser', 'extended');
 app.use(express.json({limit: '10mb'})); // for parsing application/json
 app.use(express.urlencoded({ extended: true })); // for parsing application/x-www-form-urlencoded
+app.use(
+   fileUpload({
+      useTempFiles: true,
+      tempFileDir: '/tmp/',
+      limits: { fileSize: 10 * 1024 * 1024 },
+      abortOnLimit: true,
+   })
+);
 app.use(cookieParser());
 app.use(expressMongoSanitize());
 app.use(logger);
@@ -61,14 +70,10 @@ import homeRoute from '../routes/homePageRoute.js';
 import authRoutes from '../routes/authRoutes.js';
 import postRoutes from '../routes/postRoutes.js';
 
-
-
 /******************************** routes ********************************/
 app.use('/', homeRoute);
 app.use('/api/v1.0', authRoutes);
 app.use('/api/v1.0', postRoutes);
-
-
 
 
 /************************** errors middleware **************************/
