@@ -13,15 +13,17 @@ const connectCloudinary = async () => {
 
    try {
       const result = await cloudinary.api.ping();
-      console.log(`  ➔  Cloudinary:  Connected ${result.status}`.cyan.italic.bold);
+      console.log(`  ➔  Cloudinary:  Connected to Cloudinary result - ${result.status}`.italic.bold.cyan);
+
    } catch (error) {
       console.log(`  ➔  Cloudinary:  Authentication Failed - ${error.message}`.red.italic.bold);
+
    }
 };
 
 export const upload_file = async (file, folder) => {
    if (!file?.tempFilePath) {
-      throw new Error('No temporary image file path was provided.');
+      throw new Error('No temporary image file path was provided.'.red.italic.bold);
    }
 
    return await cloudinary.uploader.upload(file.tempFilePath, {
