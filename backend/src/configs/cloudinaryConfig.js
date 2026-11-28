@@ -27,6 +27,7 @@ export const upload_file = async (file, folder) => {
    }
 
    return await cloudinary.uploader.upload(file.tempFilePath, {
+      upload_preset,
       folder,
       resource_type: 'image',
    });
