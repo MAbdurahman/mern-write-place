@@ -63,10 +63,6 @@ const userSchema = new Schema({
          type: String,
          default: ""
       },
-      isLoggedIn: {
-         type: Boolean,
-         default: false
-      },
       isVerified: {
          type: Boolean,
          required: true,
@@ -118,12 +114,6 @@ userSchema.methods.updateLastLoginTime = function () {
    return this.save();
 };
 
-/********************* toggle isLoggedIn ***********************/
-userSchema.methods.toggleIsLoggedIn = function () {
-   this.isLoggedIn = !this.isLoggedIn;
-   return this.save();
-};
-
 /********************* compare password ***********************/
 userSchema.methods.comparePassword = async function (enteredPassword) {
    return await bcrypt.compare(enteredPassword, this.password);
@@ -132,7 +122,7 @@ userSchema.methods.comparePassword = async function (enteredPassword) {
 /****************** generate JsonWebToken ********************/
 userSchema.methods.generateJsonWebToken = function () {
    return jwt.sign(
-      {id: this._id, role: this.role, isLoggedIn: this.isLoggedIn},
+      {id: this._id, role: this.role},
       process.env.JWT_SECRET,
       {
          expiresIn: process.env.JWT_EXPIRES_TIME

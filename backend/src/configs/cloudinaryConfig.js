@@ -1,7 +1,10 @@
 import { v2 as cloudinary } from 'cloudinary';
+import dotenv from 'dotenv';
 import colors from 'colors';
 
+/************************* configure setup *************************/
 colors.enable();
+dotenv.config({path: './src/configs/config.env', quiet: true});
 
 const connectCloudinary = async () => {
    cloudinary.config({
@@ -14,14 +17,14 @@ const connectCloudinary = async () => {
    try {
       const result = await cloudinary.api.ping();
       console.log(`  ➔  Cloudinary:  Connected to Cloudinary result - ${result.status}`.italic.bold.cyan);
-
    } catch (error) {
       console.log(`  ➔  Cloudinary:  Authentication Failed - ${error.message}`.red.italic.bold);
 
    }
 };
 
-export const upload_file = async (file, folder) => {
+
+export const uploadImage = async (file, folder) => {
    if (!file?.tempFilePath) {
       throw new Error('No temporary image file path was provided.'.red.italic.bold);
    }
@@ -33,7 +36,7 @@ export const upload_file = async (file, folder) => {
    });
 };
 
-export const delete_file = async (publicId) => {
+export const deleteImage = async (publicId) => {
    const result = await cloudinary.uploader.destroy(publicId, {
       resource_type: 'image',
    });

@@ -14,7 +14,7 @@ import {sendPasswordResetRequestTemplate} from '../services/email/sendEmails.js'
 import {sendPasswordResetSuccessTemplate} from '../services/email/sendEmails.js';
 import {sendVerificationEmailTemplate} from '../services/email/sendEmails.js';
 import {sendWelcomeEmailTemplate} from '../services/email/sendEmails.js';
-import {delete_file, upload_file} from '../configs/cloudinaryConfig.js';
+import {deleteImage, uploadImage} from '../configs/cloudinaryConfig.js';
 import ApiError from '../utils/apiErrorUtil.js';
 
 export const signUpUser = asyncHandler(async (req, res, next) => {
@@ -124,10 +124,7 @@ export const signInUser = asyncHandler(async (req, res, next) => {
       return next(messageHandler('Invalid credentials!', 401));
    }
 
-   if (!isValidUser.isLoggedIn) {
-      await isValidUser.toggleIsLoggedIn();
-      await isValidUser.updateLastLoginTime();
-   }
+   await isValidUser.updateLastLoginTime();
 
    setCookieAndToken(isValidUser, res, 200);
 
@@ -264,15 +261,15 @@ export const updateCurrentUserProfile = asyncHandler(async (req, res, next) => {
          }
 
          if (user.profile?.image?.public_id) {
-            await delete_file(user.profile.image.public_id);
+            await deleteImage(user.profile.image.public_id);
          }
 
-         const result = await upload_file(
+         const result = await uploadImage(
             image,
             {
                upload_preset: 'mern-write-place/users',
                folder: 'mern-write-place/users/',
-               width: 128,
+               width: 256,
                crop: 'scale'
             }
          );
@@ -490,10 +487,10 @@ export const updateUserProfileAdmin = asyncHandler(async (req, res, next) => {
       }
 
       if (user.profile?.image?.public_id) {
-         await delete_file(user.profile.image.public_id);
+         await deleteImage(user.profile.image.public_id);
       }
 
-      const result = await upload_file(image, 'mern-write-place/users/');
+      const result = await uploadImage(image, 'mern-write-place/users/');
 
       updates['profile.image'] = {
          public_id: result.public_id,
@@ -532,7 +529,7 @@ export const deleteUserAdmin = asyncHandler(async (req, res, next) => {
 
    if (user.profile.image.url !== undefined) {
       const imageId = user.profile.image.public_id;
-      await delete_file(imageId);
+      await deleteImage(imageId);
    }
 
    await User.deleteOne({_id: user._id});

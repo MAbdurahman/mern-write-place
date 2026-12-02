@@ -1,7 +1,7 @@
 import Post from './../models/postModel.js';
 import asyncHandler from '../utils/asyncHandlerUtil.js';
 import messageHandler from '../utils/messageHandlerUtil.js';
-import {delete_file, upload_file} from '../configs/cloudinaryConfig.js';
+import {deleteImage, uploadImage} from '../configs/cloudinaryConfig.js';
 
 export const getAllPosts = asyncHandler(async (req, res, next) => {
    const posts = await Post.find({});
@@ -134,9 +134,9 @@ export const updatePostAdmin = asyncHandler(async (req, res, next) => {
       }
 
       if (post.coverImage.public_id) {
-         await delete_file(post.coverImage.public_id);
+         await deleteImage(post.coverImage.public_id);
       }
-      const result = await upload_file(coverImage, 'mern_write_place/posts');
+      const result = await uploadImage(coverImage, 'mern_write_place/posts');
 
       if (result) {
          postNewData.coverImage = {
@@ -168,7 +168,7 @@ export const deletePostAdmin = asyncHandler(async (req, res, next) => {
 
    if (post.coverImage.url !== undefined) {
       const postId = post.coverImage.public_id;
-      await delete_file(postId);
+      await deleteImage(postId);
    }
 
    await Post.deleteOne({_id: post._id});
