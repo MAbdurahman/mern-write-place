@@ -1,7 +1,7 @@
 import Post from './../models/postModel.js';
 import asyncHandler from '../utils/asyncHandlerUtil.js';
 import messageHandler from '../utils/messageHandlerUtil.js';
-import {deleteImage, uploadImage} from '../configs/cloudinaryConfig.js';
+import {deleteImage, uploadPostImage} from '../configs/cloudinaryConfig.js';
 
 export const getAllPosts = asyncHandler(async (req, res, next) => {
    const posts = await Post.find({});
@@ -136,7 +136,15 @@ export const updatePostAdmin = asyncHandler(async (req, res, next) => {
       if (post.coverImage.public_id) {
          await deleteImage(post.coverImage.public_id);
       }
-      const result = await uploadImage(coverImage, 'mern_write_place/posts');
+      
+      const result = await uploadPostImage(
+         coverImage,
+         {
+            folder: 'posts',
+            width: 600,
+            crop: 'scale'
+         }
+      );
 
       if (result) {
          postNewData.coverImage = {

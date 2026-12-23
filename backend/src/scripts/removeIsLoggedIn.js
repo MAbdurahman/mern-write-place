@@ -22,8 +22,10 @@ const removeIsLoggedIn = async () => {
       );
 
       console.log(`  ➔  Updated Data:  ${result.modifiedCount} user documents!`.green.italic.bold);
+
    } catch (err) {
       console.error(`  ➔  Updated Data:  Error - ${err.message}`.red.italic.bold);
+
    } finally {
       await mongoose.connection.close();
    }

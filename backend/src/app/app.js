@@ -6,7 +6,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import expressMongoSanitize from '@exortek/express-mongo-sanitize';
 import cookieParser from 'cookie-parser';
-import fileUpload from 'express-fileupload';
+import multer from 'multer';
 import logger from './../middlewares/loggerMiddleware.js';
 import errorsMiddleware from '../middlewares/errorsMiddleware.js';
 
@@ -53,14 +53,6 @@ app.use(
 app.set('query parser', 'extended');
 app.use(express.json({limit: '10mb'})); // for parsing application/json
 app.use(express.urlencoded({ extended: true })); // for parsing application/x-www-form-urlencoded
-app.use(
-   fileUpload({
-      useTempFiles: true,
-      tempFileDir: '/tmp/',
-      limits: { fileSize: 10 * 1024 * 1024 },
-      abortOnLimit: true,
-   })
-);
 app.use(cookieParser());
 app.use(expressMongoSanitize());
 app.use(logger);
@@ -75,6 +67,22 @@ app.use('/', homeRoute);
 app.use('/api/v1.0', authRoutes);
 app.use('/api/v1.0', postRoutes);
 
+/*************************** multer middleware ***************************/
+app.use((err, req, res, next) => {
+   if (err instanceof multer.MulterError) {
+      if (err.code === 'LIMIT_FILE_SIZE') {
+         return res.status(413).json({
+            success: false,
+            errMessage: 'Image must be 10 MB or smaller!'
+         });
+      }
+      return res.status(400).json({
+         success: false,
+         errMessage: err.message,
+      });
+   }
+   next(err);
+});
 
 /************************** errors middleware **************************/
 app.use(errorsMiddleware);

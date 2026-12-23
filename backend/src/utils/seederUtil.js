@@ -41,10 +41,10 @@ const insertSeededResources = async () => {
       });
       await Post?.insertMany(createdPosts);
 
-      console.log(`  ➔  Seeded Data:  Successfully inserted data to database!`.green.italic);
+      console.log(`  ➔  Seeded Data:  Successfully inserted data to database!`.green.italic.bold);
       process.exit(0);
    } catch (err) {
-      console.log(`  ➔  Seeded Data:  Error - ${err.message}`.red.italic);
+      console.log(`  ➔  Seeded Data:  Error - ${err.message}`.red.italic.bold);
       process.exit(1);
    }
 };
@@ -55,11 +55,13 @@ const deleteSeededResources = async () => {
       await Post.deleteMany({});
       await User.deleteMany({});
 
-      console.log(`  ➔  Seeded Data:  Successfully deleted data from database!`.green.italic);
+      console.log(`  ➔  Seeded Data:  Successfully deleted data from database!`.green.italic.bold);
       process.exit(0);
+
    } catch (err) {
-      console.log(`  ➔  Seeded Data:  Error - ${err.message}`.red.italic);
+      console.log(`  ➔  Seeded Data:  Error - ${err.message}`.red.italic.bold);
       process.exit(1);
+
    }
 };
 
@@ -72,4 +74,5 @@ if (process.argv[2] === '-delete') {
 } else {
    console.log(`➔  Seeded Data: This command requires second argument to be '-delete' or '-insert'!`.yellow.bold.italic);
    process.exit(0);
+
 }

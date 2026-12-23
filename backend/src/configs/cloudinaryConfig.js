@@ -24,17 +24,70 @@ const connectCloudinary = async () => {
 };
 
 
-export const uploadImage = async (file, folder) => {
+/*export const uploadUserImage = async (file, folder) => {
    if (!file?.tempFilePath) {
       throw new Error('No temporary image file path was provided.'.red.italic.bold);
    }
 
    return await cloudinary.uploader.upload(file.tempFilePath, {
-      upload_preset,
+
       folder,
+      upload_preset: 'mern-write-place-users',
       resource_type: 'image',
    });
-};
+};*/
+
+export const uploadUserImage = async (file, options) => {
+   return new Promise((resolve, reject) => {
+      const stream = cloudinary.uploader.upload_stream(
+         {
+            ...options,
+            resource_type: 'image'
+         },
+         (error, result) => {
+            if (error) {
+               return reject(error);
+            }
+            resolve(result);
+         }
+      );
+      stream.end(file.buffer);
+   });
+}
+
+
+
+/*export const uploadPostImage = async (file, folder) => {
+   if (!file?.tempFilePath) {
+      throw new Error('No temporary image file path was provided.'.red.italic.bold);
+   }
+
+   return await cloudinary.uploader.upload(file.tempFilePath, {
+
+      folder,
+      upload_preset: 'mern-write-place-posts',
+      resource_type: 'image',
+   });
+};*/
+
+export const uploadPostImage = async (file, folder) => {
+   return new Promise((resolve, reject) => {
+      const stream = cloudinary.uploader.upload_stream(
+         {
+            folder,
+            upload_preset: 'mern-write-place-posts',
+            resource_type: 'image'
+         },
+         (error, result) => {
+            if (error) {
+               return reject(error);
+            }
+            resolve(result);
+         }
+      );
+      stream.end(file.buffer);
+   })
+}
 
 export const deleteImage = async (publicId) => {
    const result = await cloudinary.uploader.destroy(publicId, {

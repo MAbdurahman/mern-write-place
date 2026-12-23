@@ -14,7 +14,7 @@ import {sendPasswordResetRequestTemplate} from '../services/email/sendEmails.js'
 import {sendPasswordResetSuccessTemplate} from '../services/email/sendEmails.js';
 import {sendVerificationEmailTemplate} from '../services/email/sendEmails.js';
 import {sendWelcomeEmailTemplate} from '../services/email/sendEmails.js';
-import {deleteImage, uploadImage} from '../configs/cloudinaryConfig.js';
+import {deleteImage, uploadUserImage} from '../configs/cloudinaryConfig.js';
 import ApiError from '../utils/apiErrorUtil.js';
 
 export const signUpUser = asyncHandler(async (req, res, next) => {
@@ -136,9 +136,7 @@ export const signOutUser = asyncHandler(async (req, res, next) => {
    if (!user) {
       return next(messageHandler('User not found!', 404));
    }
-   if (user.isLoggedIn) {
-      await user.toggleIsLoggedIn();
-   }
+
 
    res.cookie('write_place_access', null, {
       expires: new Date(Date.now()),
@@ -148,7 +146,7 @@ export const signOutUser = asyncHandler(async (req, res, next) => {
    res.status(200).json({
       message: `${getFirstName(user?.fullname)} signed out successfully!`,
       success: true,
-      isLoggedIn: user.isLoggedIn
+
    });
 });
 
@@ -194,23 +192,13 @@ export const updateCurrentUserPassword = asyncHandler(async (req, res, next) => 
 });
 
 export const updateCurrentUserProfile = asyncHandler(async (req, res, next) => {
-
    const body = req.body ?? {};
+   const { fullname, email } = body;
 
-   const {fullname, email} = body;
-
-   const profile = {
-      bio: body['profile[bio]']
-   };
-
-   const socialLinks = {
-      github: body['socialLinks[github]'],
-      website: body['socialLinks[website]']
-   };
-
-   // Safe even if no file is included:
-   const image = req.files?.['profile[image]'];
-
+   // Supports nested JSON and multipart bracketed fields.
+   const bio = body.profile?.bio ?? body['profile[bio]'];
+   const github = body.socialLinks?.github ?? body['socialLinks[github]'];
+   const website = body.socialLinks?.website ?? body['socialLinks[website]'];
 
    const user = await User.findById(req.user.id);
 
@@ -218,103 +206,71 @@ export const updateCurrentUserProfile = asyncHandler(async (req, res, next) => {
       return next(messageHandler('User not found!', 404));
    }
 
-   if (fullname !== undefined) {
-      const fullnameValidation = validateFullname(fullname);
-
-      if (!fullnameValidation.isValid) {
-         return next(messageHandler(fullnameValidation.error, 406));
-      }
-   }
-
-   if (email !== undefined) {
-      const emailValidation = validateEmail(email);
-
-      if (!emailValidation.isValid) {
-         return next(messageHandler(emailValidation.error, 406));
-      }
-   }
-
-   const userNewData = {};
+   const updates = {};
 
    if (fullname !== undefined) {
-      userNewData.fullname = fullname;
+      const validation = validateFullname(fullname);
+
+      if (!validation.isValid) {
+         return next(messageHandler(validation.error, 406));
+      }
+
+      updates.fullname = fullname;
    }
+   
    if (email !== undefined) {
-      userNewData.email = email;
-   }
+      const validation = validateEmail(email);
 
-   if (profile.bio !== undefined || image) {
-      userNewData.profile = {
-         bio: user.profile?.bio || '',
-         image: user.profile?.image || {}
-      };
-
-      if (profile.bio !== undefined) {
-         userNewData.profile.bio = profile.bio;
+      if (!validation.isValid) {
+         return next(messageHandler(validation.error, 406));
       }
 
-      if (image) {
-         const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
+      const normalizedEmail = email.trim().toLowerCase();
 
-         if (image.size > MAX_IMAGE_SIZE) {
-            return next(new ApiError('Image must be 10 MB or smaller!', 400));
+      if (normalizedEmail !== user.email) {
+         const existingUser = await User.findOne({ email: normalizedEmail });
+
+         if (existingUser) {
+            return next(messageHandler('User already exists!', 409));
          }
-
-         if (user.profile?.image?.public_id) {
-            await deleteImage(user.profile.image.public_id);
-         }
-
-         const result = await uploadImage(
-            image,
-            {
-               upload_preset: 'mern-write-place/users',
-               folder: 'mern-write-place/users/',
-               width: 256,
-               crop: 'scale'
-            }
-         );
-
-         console.log('cloudinary', result);
-
-         userNewData.profile.image = {
-            public_id: result.public_id,
-            url: result.secure_url
-         };
       }
+
+      updates.email = normalizedEmail;
    }
 
-   if (
-      socialLinks.github !== undefined ||
-      socialLinks.website !== undefined
-   ) {
-      userNewData.socialLinks = {
-         github: socialLinks.github ?? user.socialLinks?.github ?? '',
-         website: socialLinks.website ?? user.socialLinks?.website ?? ''
-      };
+   if (bio !== undefined) {
+      updates['profile.bio'] = bio;
    }
 
-   /************ only reject an email that belongs to ANOTHER user. *************/
-   if (email !== undefined && email !== user.email) {
-      const userAlreadyExists = await User.findOne({email});
+   if (github !== undefined) {
+      updates['socialLinks.github'] = github;
+   }
 
-      if (userAlreadyExists) {
-         return next(messageHandler('User already exists!', 409));
-      }
+   if (website !== undefined) {
+      updates['socialLinks.website'] = website;
+   }
+
+   if (Object.keys(updates).length === 0) {
+      return next(messageHandler('No profile fields were provided.', 400));
    }
 
    const updatedUser = await User.findByIdAndUpdate(
       req.user.id,
-      userNewData,
+      { $set: updates },
       {
          returnDocument: 'after',
-         runValidators: true
+         runValidators: true,
       }
    ).select('-password');
+
+   if (!updatedUser) {
+      return next(messageHandler('User not found!', 404));
+   }
 
    res.status(200).json({
       message: `${updatedUser.fullname} updated profile successfully!`,
       success: true,
-      user: updatedUser
+      user: updatedUser,
    });
 });
 
@@ -490,7 +446,13 @@ export const updateUserProfileAdmin = asyncHandler(async (req, res, next) => {
          await deleteImage(user.profile.image.public_id);
       }
 
-      const result = await uploadImage(image, 'mern-write-place/users/');
+      const result = await uploadUserImage(
+         image,
+         {
+            folder: 'mern-write-place/users',
+            upload_preset: 'mern-write-place-users',
+         }
+      );
 
       updates['profile.image'] = {
          public_id: result.public_id,
@@ -499,7 +461,7 @@ export const updateUserProfileAdmin = asyncHandler(async (req, res, next) => {
    }
 
    if (Object.keys(updates).length === 0) {
-      return next(messageHandler('No update fields were provided.', 400));
+      return next(messageHandler('No update fields were provided!', 400));
    }
 
    const updatedUser = await User.findByIdAndUpdate(
