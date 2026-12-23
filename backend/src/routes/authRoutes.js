@@ -29,7 +29,7 @@ router.patch("/auth/password/reset/:token", verifyTokenAndResetPassword);
 /************************* admin routes *************************/
 router.get('/admin/users', authenticateUser, authorizeRoles('admin'), getAllUsersAdmin);
 router.get('/admin/users/:userId', authenticateUser, authorizeRoles('admin'), getSingleUserAdmin);
-router.put('/admin/users/:userId', authenticateUser, authorizeRoles('admin'), uploadProfileImage.single('profile[image]'), updateUserProfileAdmin);
+router.patch('/admin/users/:userId', authenticateUser, authorizeRoles('admin'), uploadProfileImage.single('profile[image]'), updateUserProfileAdmin);
 router.delete('/admin/users/:userId', authenticateUser, authorizeRoles('admin'), deleteUserAdmin);
 
 

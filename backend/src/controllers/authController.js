@@ -250,9 +250,9 @@ export const updateCurrentUserProfile = asyncHandler(async (req, res, next) => {
       updates['socialLinks.website'] = website;
    }
 
-   if (Object.keys(updates).length === 0) {
+   /*if (Object.keys(updates).length === 0) {
       return next(messageHandler('No profile fields were provided.', 400));
-   }
+   }*/
 
    const updatedUser = await User.findByIdAndUpdate(
       req.user.id,
@@ -460,9 +460,9 @@ export const updateUserProfileAdmin = asyncHandler(async (req, res, next) => {
       };
    }
 
-   if (Object.keys(updates).length === 0) {
+   /*if (Object.keys(updates).length === 0) {
       return next(messageHandler('No update fields were provided!', 400));
-   }
+   }*/
 
    const updatedUser = await User.findByIdAndUpdate(
       userId,
@@ -481,24 +481,24 @@ export const updateUserProfileAdmin = asyncHandler(async (req, res, next) => {
 });
 
 export const deleteUserAdmin = asyncHandler(async (req, res, next) => {
-   const {userId} = req.params;
-   const user = await User.findById(userId).select('+password');
+   const { userId } = req.params;
+   const user = await User.findById(userId);
 
    if (!user) {
-      return next(
-         messageHandler(`User not found with id: ${userId}`, 404));
+      return next(messageHandler(`User not found with id: ${userId}`, 404));
    }
 
-   if (user.profile.image.url !== undefined) {
-      const imageId = user.profile.image.public_id;
+   const imageId = user.profile?.image?.public_id;
+
+   if (imageId) {
       await deleteImage(imageId);
    }
 
-   await User.deleteOne({_id: user._id});
+   await User.deleteOne({ _id: user._id });
 
    res.status(200).json({
       message: 'Admin - user deleted successfully!',
       success: true,
-      user: {}
+      user: {},
    });
 });
