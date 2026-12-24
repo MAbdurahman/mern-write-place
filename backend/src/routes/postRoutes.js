@@ -3,7 +3,7 @@ import {
    getSinglePost,
    getAllPosts,
    getPostBySlug,
-   getPostByTag,
+   getPostsByTag,
    createPostAdmin,
    updatePostAdmin,
    deletePostAdmin, getAllPostsAdmin, getSinglePostAdmin
@@ -15,15 +15,18 @@ const router = express.Router();
 
 /************************** post routes **************************/
 router.get('/posts', getAllPosts);
-router.get('/posts/:postId', getSinglePost);
 router.get('/posts/slug/:slug', getPostBySlug);
-router.get('/posts/tag/:tag', getPostByTag);
+router.get('/posts/tag/:tag', getPostsByTag);
+router.get('/posts/:postId', getSinglePost);
 
 /************************* admin routes *************************/
-router.get('admin/posts', authenticateUser, authorizeRoles('admin'), getAllPostsAdmin);
-router.get('/admin/posts/:postId', authenticateUser, authorizeRoles('admin'), getSinglePostAdmin);
-router.post('/admin/posts', authenticateUser, authorizeRoles('admin'), createPostAdmin);
-router.put('/admin/posts/:postId', authenticateUser, authorizeRoles('admin'), updatePostAdmin);
-router.delete('/admin/posts/:postId', authenticateUser, authorizeRoles('admin'), deletePostAdmin);
+// Apply authentication and authorization to all admin routes
+router.use('/admin', authenticateUser, authorizeRoles('admin'));
+
+router.get('/admin/posts', getAllPostsAdmin);
+router.get('/admin/posts/:postId', getSinglePostAdmin);
+router.post('/admin/posts', createPostAdmin);
+router.patch('/admin/posts/:postId', updatePostAdmin);
+router.delete('/admin/posts/:postId', deletePostAdmin);
 
 export default router;

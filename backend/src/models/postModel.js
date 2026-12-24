@@ -124,7 +124,7 @@ postSchema.pre('save', function () {
    }
 });
 postSchema.virtual('likesCount').get(function () {
-   return this.likes.length;
+   return this.likes?.length;
 });
 
 postSchema.index({status: 1, publishedAt: -1});

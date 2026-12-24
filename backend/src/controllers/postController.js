@@ -2,17 +2,46 @@ import Post from './../models/postModel.js';
 import asyncHandler from '../utils/asyncHandlerUtil.js';
 import messageHandler from '../utils/messageHandlerUtil.js';
 import {deleteImage, uploadPostImage} from '../configs/cloudinaryConfig.js';
+import APIFeatures from '../utils/apiFeaturesUtil.js';
 
-export const getAllPosts = asyncHandler(async (req, res, next) => {
-   const posts = await Post.find({});
+export const getAllPosts = asyncHandler(async (req, res) => {
+   const resultPerPage = 4;
+   const requestedPage = Number(req.query.page);
 
-   if (!posts) {
-      return next(messageHandler('This resource not found!', 404));
-   }
+   const page =
+      Number.isSafeInteger(requestedPage) && requestedPage > 0
+         ? requestedPage
+         : 1;
+
+   const publicFilter = { status: 'published' };
+
+   const apiFeatures = new APIFeatures(
+      Post.find(publicFilter),
+      req.query
+   )
+      .search()
+      .filter();
+
+   const [postsCount, filteredPostsCount] = await Promise.all([
+      Post.countDocuments(publicFilter),
+      apiFeatures.query.clone().countDocuments()
+   ]);
+
+   const posts = await apiFeatures
+      .pagination(page, resultPerPage)
+      .query
+      .sort({ publishedAt: -1, _id: -1 })
+      .select('title slug excerpt category coverImage.url author publishedAt tags views readCount')
+      .exec();
 
    res.status(200).json({
       success: true,
-      message: 'Successfully retrieved all posts!',
+      message: `Successfully retrieved ${posts?.length} posts!`,
+      postsCount,
+      filteredPostsCount,
+      resultPerPage,
+      page,
+      totalPages: Math.ceil(filteredPostsCount / resultPerPage),
       posts
    });
 });
@@ -39,10 +68,12 @@ export const getAllPostsAdmin = asyncHandler(async (req, res, next) => {
    if (!posts) {
       return next(messageHandler('This resource not found!', 404));
    }
+   const count = posts?.length;
 
    res.status(200).json({
       success: true,
       message: 'Admin successfully retrieved all posts!',
+      count,
       posts
    });
 });
@@ -174,9 +205,14 @@ export const deletePostAdmin = asyncHandler(async (req, res, next) => {
       return next(messageHandler('Post not found!', 404));
    }
 
-   if (post.coverImage.url !== undefined) {
+   /*if (post.coverImage.url !== undefined) {
       const postId = post.coverImage.public_id;
       await deleteImage(postId);
+   }*/
+
+   const imageId = post?.coverImage?.public_id;
+   if (!imageId) {
+      await deleteImage(imageId);
    }
 
    await Post.deleteOne({_id: post._id});
@@ -201,7 +237,7 @@ export const getPostBySlug = asyncHandler(async (req, res, next) => {
          }
       },
       {
-         new: true,
+         returnDocument: 'after',
          runValidators: true
       }
    ).populate('author', 'fullname profile.image.url');
@@ -217,7 +253,7 @@ export const getPostBySlug = asyncHandler(async (req, res, next) => {
    });
 })
 
-export const getPostByTag = asyncHandler(async (req, res, next) => {
+export const getPostsByTag = asyncHandler(async (req, res, next) => {
    const post = await Post.findOneAndUpdate(
       {
          tags: req.params.tag,
@@ -230,7 +266,7 @@ export const getPostByTag = asyncHandler(async (req, res, next) => {
          }
       },
       {
-         new: true,
+         returnDocument: 'after',
          runValidators: true
       }
    ).populate('author', 'fullname profile.image.url');

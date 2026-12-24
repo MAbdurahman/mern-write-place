@@ -35,13 +35,19 @@ export const authenticateUser = asyncHandler(async (req, res, next) => {
 
 });
 
+/**
+ * @param {...string} roles
+ * @returns {import('express').RequestHandler}
+ */
 export const authorizeRoles = (...roles) => {
-
    return (req, res, next) => {
       if (!roles.includes(req.user.role)) {
          return next(messageHandler(
-            `Role: ${req.user.role} is not allowed to access this resource`, 403));
+            `Role: ${req.user.role} is not allowed to access this resource`,
+            403
+         ));
       }
+
       next();
-   }
-}
+   };
+};

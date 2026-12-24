@@ -1,4 +1,3 @@
-
 class APIFeatures {
    constructor(query, queryStr) {
       this.query = query;
@@ -6,39 +5,40 @@ class APIFeatures {
    }
 
    search() {
-      const keyword = this.queryStr?.keyword
-         ? {
-            name: {
-               $regex: this.queryStr?.keyword,
-               $options: 'i',
-            },
-         }
-         : {};
+      if (typeof this.queryStr.keyword === 'string') {
+         const keyword = this.queryStr.keyword.trim();
 
-      this.query = this.query.find({ ...keyword });
+         if (keyword) {
+            const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+            this.query = this.query.find({
+               title: { $regex: escaped, $options: 'i' }
+            });
+         }
+      }
+
       return this;
    }
 
    filter() {
-      const queryCopy = { ...this.queryStr };
+      const filters = {};
 
-      // removing fields from the query
-      const removeFields = ['keyword', 'page', 'limit'];
-      removeFields.forEach(el => delete queryCopy[el]);
+      if (typeof this.queryStr.category === 'string') {
+         const category = this.queryStr.category.trim().toLowerCase();
+         if (category) filters.category = category;
+      }
 
-      // filtering for price, ratings, et cetera
-      let queryStr = JSON.stringify(queryCopy);
-      queryStr = queryStr.replace(/\b(gt|gte|lt|lte)\b/g, match => `$${match}`);
+      if (typeof this.queryStr.tag === 'string') {
+         const tag = this.queryStr.tag.trim().toLowerCase();
+         if (tag) filters.tags = tag;
+      }
 
-      this.query = this.query.find(JSON.parse(queryStr));
+      this.query = this.query.find(filters);
       return this;
    }
 
-   pagination(resPerPage) {
-      const currentPage = Number(this.queryStr.page) || 1;
-      const skip = resPerPage * (currentPage - 1);
-
-      this.query = this.query.limit(resPerPage).skip(skip);
+   pagination(page, limit) {
+      this.query = this.query.skip((page - 1) * limit).limit(limit);
       return this;
    }
 }
