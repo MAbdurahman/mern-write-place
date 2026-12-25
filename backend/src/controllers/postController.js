@@ -114,7 +114,7 @@ export const createPostAdmin =  asyncHandler(async (req, res, next) => {
 
    res.status(201).json({
       success: true,
-      message: 'Post created successfully!',
+      message: 'Admin successfully created post!',
       post
    });
 });
@@ -186,7 +186,7 @@ export const updatePostAdmin = asyncHandler(async (req, res, next) => {
    }
 
    const updatedPost = await Post.findByIdAndUpdate(postId, postNewData, {
-      new: true,
+      returnDocument: 'after',
       runValidataors: true
    });
 
