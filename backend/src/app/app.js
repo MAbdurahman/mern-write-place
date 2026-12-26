@@ -61,11 +61,13 @@ app.use(logger);
 import homeRoute from '../routes/homePageRoute.js';
 import authRoutes from '../routes/authRoutes.js';
 import postRoutes from '../routes/postRoutes.js';
+import commentRoutes from '../routes/commentRoutes.js';
 
 /******************************** routes ********************************/
 app.use('/', homeRoute);
 app.use('/api/v1.0', authRoutes);
 app.use('/api/v1.0', postRoutes);
+app.use('/api/v1.0', commentRoutes);
 
 /*************************** multer middleware ***************************/
 app.use((err, req, res, next) => {
