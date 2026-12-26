@@ -1,29 +1,52 @@
-import express from 'express';
+
+import { Router } from "express";
 import {
-   addComment, addCommentAdmin,
-   getAllComments, getAllCommentsAdmin,
-   getCommentDetails, getCommentDetailsAdmin,
-   updateComment, updateCommentAdmin,
-   deleteComment, deleteCommentAdmin
-} from '../controllers/commentController.js';
-import {authenticateUser, authorizeRoles} from '../middlewares/authMiddleware.js';
+   addComment,
+   addCommentAdmin,
+   getAllComments,
+   getAllCommentsAdmin,
+   getCommentDetails,
+   getCommentDetailsAdmin,
+   updateComment,
+   updateCommentAdmin,
+   deleteComment,
+   deleteCommentAdmin,
+} from "../controllers/commentController.js";
+import {
+   authenticateUser,
+   authorizeRoles,
+} from "../middlewares/authMiddleware.js";
 
-/***************************** variables ****************************/
-const router = express.Router();
+const router = Router();
+const adminRouter = Router();
 
-/************************** comment routes **************************/
-router.get("/posts/:postId/comments", getAllComments);
-router.get("/comments/:commentId", getCommentDetails);
-router.post("/posts/:postId/comments", authenticateUser, addComment);
-router.patch("/comments/:commentId", authenticateUser, updateComment);
-router.delete("/comments/:commentId", authenticateUser, deleteComment);
+// Public reads; authenticated comment creation.
+router
+   .route("/posts/:postId/comments")
+   .get(getAllComments)
+   .post(authenticateUser, addComment);
 
-/*************************** admin routes **************************/
-router.get("/admin/posts/:postId/comments", authenticateUser, authorizeRoles("admin"), getAllCommentsAdmin);
-router.post("/admin/posts/:postId/comments", authenticateUser, authorizeRoles('admin'), addCommentAdmin);
-router.get("/admin/comments/:commentId", authenticateUser, authorizeRoles('admin'), getCommentDetailsAdmin);
-router.patch("/admin/comments/:commentId", authenticateUser, authorizeRoles('admin'), updateCommentAdmin);
-router.delete("/admin/comments/:commentId", authenticateUser, authorizeRoles('admin'), deleteCommentAdmin);
+// Public detail; authenticated changes.
+router
+   .route("/comments/:commentId")
+   .get(getCommentDetails)
+   .patch(authenticateUser, updateComment)
+   .delete(authenticateUser, deleteComment);
 
+// Protect every route mounted on the admin router.
+adminRouter.use(authenticateUser, authorizeRoles("admin"));
+
+adminRouter
+   .route("/posts/:postId/comments")
+   .get(getAllCommentsAdmin)
+   .post(addCommentAdmin);
+
+adminRouter
+   .route("/comments/:commentId")
+   .get(getCommentDetailsAdmin)
+   .patch(updateCommentAdmin)
+   .delete(deleteCommentAdmin);
+
+router.use("/admin", adminRouter);
 
 export default router;

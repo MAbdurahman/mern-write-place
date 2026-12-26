@@ -4,7 +4,6 @@ import Post from './../models/postModel.js';
 import asyncHandler from '../utils/asyncHandlerUtil.js';
 import messageHandler from '../utils/messageHandlerUtil.js';
 
-
 const isAdmin = (user) => user?.role === 'admin';
 
 const isOwner = (comment, user) => Boolean(user && comment.author.toString() === user._id.toString());
@@ -59,9 +58,7 @@ export const getAllComments = asyncHandler(async (req, res, next) => {
       limit < 1 ||
       limit > 100
    ) {
-      return res.status(400).json({
-         message: 'Page must be positive and limit must be between 1 and 100'
-      });
+      return next(messageHandler('Page must be positive and limit must be between 1 and 100', 400));
    }
 
    const filter = {post: postId};
@@ -72,7 +69,7 @@ export const getAllComments = asyncHandler(async (req, res, next) => {
 
    const [comments, total] = await Promise.all([
       Comment.find(filter)
-         .populate('author', 'profile.image.url') // Replace "name" with your public user field.
+         .populate('author', 'fullname profile.image.url')
          .sort({createdAt: -1, _id: -1})
          .skip((page - 1) * limit)
          .limit(limit)
@@ -106,6 +103,7 @@ export const getCommentDetails = asyncHandler(async (req, res, next) => {
    }
 
    await comment.populate('author', 'fullname');
+
 
    res.status(200).json({
       success: true,
@@ -173,6 +171,10 @@ export const updateComment = asyncHandler(async (req, res, next) => {
 export const deleteComment = asyncHandler(async (req, res, next) => {
    const {commentId} = req.params;
 
+   if (!isValidId(commentId)) {
+      return next(messageHandler('Invalid comment Id!', 400));
+   }
+
    const comment = await Comment.findById(commentId);
    if (!comment) {
       return next(messageHandler('Comment not found!', 404));
@@ -182,13 +184,12 @@ export const deleteComment = asyncHandler(async (req, res, next) => {
       return next(messageHandler('User is not authorized!', 403));
    }
 
-   await comment.deleteOne({_id: comment._id});
-
+   await comment.deleteOne();
 
    res.status(200).json({
       success: true,
-      message: 'Comment successfully deleted!',
-      comment: {}
+      message: 'Comment successfully deleted!'
+
    });
 });
 
@@ -210,20 +211,14 @@ export const getAllCommentsAdmin = asyncHandler(async (req, res, next) => {
       limit < 1 ||
       limit > 100
    ) {
-      return res.status(400).json({
-         message: 'Page must be positive and limit must be between 1 and 100'
-      });
+      return next(messageHandler('Page must be positive and limit must be between 1 and 100', 400));
    }
 
-   const filter = {post: postId};
-
-   if (!(isAdmin(req.user) && req.query.includePending === 'true')) {
-      filter.isApproved = true;
-   }
+   const filter = { post: postId, isApproved: true };
 
    const [comments, total] = await Promise.all([
       Comment.find(filter)
-         .populate('author', 'profile[image.url]') // Replace "name" with your public user field.
+         .populate('author', 'fullname profile.image.url')
          .sort({createdAt: -1, _id: -1})
          .skip((page - 1) * limit)
          .limit(limit)
@@ -346,7 +341,7 @@ export const updateCommentAdmin = asyncHandler(async (req, res, next) => {
 
    res.status(200).json({
       success: true,
-      message: 'Comment successfully updated!',
+      message: 'Admin successfully updated comment!',
       comment
    });
 });
@@ -354,16 +349,19 @@ export const updateCommentAdmin = asyncHandler(async (req, res, next) => {
 export const deleteCommentAdmin = asyncHandler(async (req, res, next) => {
    const {commentId} = req.params;
 
+   if (!isValidId(commentId)) {
+      return next(messageHandler('Invalid comment Id!', 400));
+   }
+
    const comment = await Comment.findById(commentId);
    if (!comment) {
       return next(messageHandler('Comment not found!', 404));
    }
 
-   await comment.deleteOne({_id: comment._id});
+   await comment.deleteOne();
 
    res.status(200).json({
       success: true,
-      message: 'Admin successfully deleted comment!',
-      comment: {}
+      message: 'Admin successfully deleted comment!'
    });
 });
