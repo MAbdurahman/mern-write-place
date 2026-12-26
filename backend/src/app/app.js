@@ -62,12 +62,14 @@ import homeRoute from '../routes/homePageRoute.js';
 import authRoutes from '../routes/authRoutes.js';
 import postRoutes from '../routes/postRoutes.js';
 import commentRoutes from '../routes/commentRoutes.js';
+import dashboardRoutes from '../routes/dashboardRoutes.js';
 
 /******************************** routes ********************************/
 app.use('/', homeRoute);
 app.use('/api/v1.0', authRoutes);
 app.use('/api/v1.0', postRoutes);
 app.use('/api/v1.0', commentRoutes);
+app.use('/api/v1.0', dashboardRoutes);
 
 /*************************** multer middleware ***************************/
 app.use((err, req, res, next) => {
