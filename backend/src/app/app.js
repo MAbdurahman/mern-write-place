@@ -62,7 +62,7 @@ import homeRoute from '../routes/homePageRoute.js';
 import authRoutes from '../routes/authRoutes.js';
 import postRoutes from '../routes/postRoutes.js';
 import commentRoutes from '../routes/commentRoutes.js';
-import dashboardRoutes from '../routes/dashboardRoutes.js';
+import dashboardRoutes from '../routes/dashboardRoute.js';
 
 /******************************** routes ********************************/
 app.use('/', homeRoute);

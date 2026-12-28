@@ -4,7 +4,8 @@ import {authenticateUser, authorizeRoles} from '../middlewares/authMiddleware.js
 
 /************************* variables *************************/
 const router = express.Router();
+
 /*************************** routes **************************/
-router.get('/dashboard', authenticateUser, authorizeRoles('admin'), getDashboardSummary);
+router.get('/admin/dashboard', authenticateUser, authorizeRoles('admin'), getDashboardSummary);
 
 export default router;
