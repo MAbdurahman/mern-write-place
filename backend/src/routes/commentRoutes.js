@@ -17,6 +17,7 @@ import {
    authorizeRoles,
 } from "../middlewares/authMiddleware.js";
 
+// Variables
 const router = Router();
 const adminRouter = Router();
 
